@@ -119,6 +119,13 @@ class JobStore:
         return self.update(key, allowed={"queued", "running", "retrying"}, status="cancelled",
                            stage="Cancelled", event="Cancellation requested; sandbox cleanup follows")
 
+    def delete(self, key):
+        # Missing records invalidate every attempt token. Workers notice this in
+        # their ownership check and clean up; queued duplicate IDs become no-ops.
+        with self.db:
+            cursor = self.db.execute("DELETE FROM analysis_jobs WHERE id=?", (key,))
+        return cursor.rowcount > 0
+
     def retry(self, key):
         return self.update(key, allowed={"failed", "cancelled"}, status="queued", attempts=0,
                            progress=0, stage="Waiting for worker", retry_at=0, error=None,

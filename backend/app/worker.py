@@ -72,7 +72,7 @@ def dispatch_saved():
                             event="Abandoned execution detected")
             elif status in ("queued", "retrying") and time.time() - updated > 20:
                 job = jobs.get(key)
-                if job.get("retry_at", 0) <= time.time():
+                if job and job.get("retry_at", 0) <= time.time():
                     celery_app.send_task("meridian.analysis", args=[key], retry=False)
     finally:
         store.close()

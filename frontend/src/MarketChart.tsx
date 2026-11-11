@@ -5,6 +5,7 @@ import {
   type IChartApi, type ISeriesApi, type Time, type UTCTimestamp,
 } from 'lightweight-charts';
 import type { Bar, History } from './types';
+import { chartTheme } from './chartTheme';
 
 type Props = {
   history: History; mode: 'candles' | 'line'; sma20: boolean; sma50: boolean;
@@ -37,28 +38,28 @@ export function MarketChart(props: Props) {
     chartRef.current?.remove();
     const chart = createChart(container.current, {
       autoSize: true,
-      layout: { background: { type: ColorType.Solid, color: '#151916' }, textColor: '#8c978f',
+      layout: { background: { type: ColorType.Solid, color: chartTheme.background }, textColor: chartTheme.text,
         fontFamily: "'Inter', 'Segoe UI', sans-serif", fontSize: 11, attributionLogo: true,
-        panes: { separatorColor: '#2a302b', separatorHoverColor: '#475544', enableResize: true } },
-      grid: { vertLines: { color: '#202621' }, horzLines: { color: '#252b26', style: LineStyle.Dotted } },
+        panes: { separatorColor: chartTheme.separator, separatorHoverColor: chartTheme.separatorHover, enableResize: true } },
+      grid: { vertLines: { color: chartTheme.grid }, horzLines: { color: chartTheme.grid, style: LineStyle.Dotted } },
       rightPriceScale: { borderVisible: false, minimumWidth: 65 },
       timeScale: { borderVisible: false, timeVisible: intraday, secondsVisible: false,
         rightOffset: 3, tickMarkFormatter: (time: Time) => dateLabel(time, intraday) },
       localization: { timeFormatter: (time: Time) => dateLabel(time, intraday) },
       crosshair: { mode: CrosshairMode.Normal,
-        vertLine: { color: '#737f72', labelBackgroundColor: '#3d493a' },
-        horzLine: { color: '#737f72', labelBackgroundColor: '#3d493a' } },
+        vertLine: { color: chartTheme.crosshair, labelBackgroundColor: chartTheme.crosshairLabel },
+        horzLine: { color: chartTheme.crosshair, labelBackgroundColor: chartTheme.crosshairLabel } },
     });
     chartRef.current = chart;
     keyRef.current = key;
     if (mode === 'candles') {
       const candles = chart.addSeries(CandlestickSeries, {
-        upColor: '#a9d984', downColor: '#e38c89', borderVisible: false,
-        wickUpColor: '#a9d984', wickDownColor: '#e38c89', priceLineColor: '#91b976',
+        upColor: chartTheme.up, downColor: chartTheme.down, borderVisible: false,
+        wickUpColor: chartTheme.up, wickDownColor: chartTheme.down, priceLineColor: chartTheme.up,
       });
       candles.setData(history.bars.map(b => ({ ...b, time: asTime(b.time) })));
     } else {
-      const line = chart.addSeries(LineSeries, { color: '#c5e99b', lineWidth: 2, crosshairMarkerRadius: 4 });
+      const line = chart.addSeries(LineSeries, { color: chartTheme.up, lineWidth: 2, crosshairMarkerRadius: 4 });
       line.setData(history.bars.map(b => ({ time: asTime(b.time), value: b.close })));
     }
     const addLine = (field: 'sma20' | 'sma50' | 'ema20' | 'rsi' | 'macd' | 'signal', color: string, pane = 0) => {
@@ -69,27 +70,27 @@ export function MarketChart(props: Props) {
       series.setData(history.bars.flatMap(b => b[field] == null ? [] : [{ time: asTime(b.time), value: b[field]! }]));
       return series;
     };
-    if (sma20) addLine('sma20', '#d5bf82');
-    if (sma50) addLine('sma50', '#a6a3df');
-    if (ema20) addLine('ema20', '#80bbcc');
+    if (sma20) addLine('sma20', chartTheme.gold);
+    if (sma50) addLine('sma50', chartTheme.purple);
+    if (ema20) addLine('ema20', chartTheme.blue);
     const volume = chart.addSeries(HistogramSeries, {
       priceFormat: { type: 'volume' }, priceLineVisible: false, lastValueVisible: false,
     }, 1);
     volume.setData(history.bars.map(b => ({ time: asTime(b.time), value: b.volume,
-      color: b.close >= b.open ? '#66865390' : '#a9656390' })));
+      color: b.close >= b.open ? '#34835470' : '#c8555070' })));
     if (oscillator === 'rsi') {
-      const line = addLine('rsi', '#b8a0d5', 2);
+      const line = addLine('rsi', chartTheme.purple, 2);
       line.applyOptions({ autoscaleInfoProvider: () => ({ priceRange: { minValue: 0, maxValue: 100 } }) });
-      [30, 70].forEach(price => line.createPriceLine({ price, color: '#505a4f', lineWidth: 1,
+      [30, 70].forEach(price => line.createPriceLine({ price, color: chartTheme.crosshair, lineWidth: 1,
         lineStyle: LineStyle.Dashed, axisLabelVisible: true, title: '' }));
     } else if (oscillator === 'macd') {
-      addLine('macd', '#a6a3df', 2);
-      addLine('signal', '#d5bf82', 2);
+      addLine('macd', chartTheme.purple, 2);
+      addLine('signal', chartTheme.gold, 2);
       const histogram: ISeriesApi<'Histogram'> = chart.addSeries(HistogramSeries, {
         priceLineVisible: false, lastValueVisible: false,
       }, 2);
       histogram.setData(history.bars.flatMap(b => b.histogram == null ? [] : [{
-        time: asTime(b.time), value: b.histogram, color: b.histogram >= 0 ? '#82aa6b90' : '#b56d6990',
+        time: asTime(b.time), value: b.histogram, color: b.histogram >= 0 ? '#34835490' : '#c8555090',
       }]));
     }
     chart.panes()[0].setStretchFactor(5);

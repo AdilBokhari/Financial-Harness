@@ -58,6 +58,14 @@ async def detail(request: Request, key: str):
     return get_job(request, key)
 
 
+@router.delete("/{key}")
+async def delete(request: Request, key: str):
+    get_job(request, key)
+    if not request.app.state.jobs.jobs.delete(key):
+        raise MarketError("Analysis not found.", 404)
+    return {"deleted": key}
+
+
 @router.post("/{key}/cancel")
 async def cancel(request: Request, key: str):
     get_job(request, key)

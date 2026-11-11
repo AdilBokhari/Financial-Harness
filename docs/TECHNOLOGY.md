@@ -67,6 +67,10 @@ Each job saves its input parameters, prepared script, timestamped dataset, sourc
 
 You may leave the page while a job runs. Reopen it from the saved list. **Cancel analysis** prevents a running/queued attempt from publishing a result; the worker observes cancellation and kills the sandbox. **Retry saved inputs** is offered for failed/cancelled jobs. A retry retains an already prepared dataset; create a new analysis to fetch fresh prices or change the script/parameters.
 
+Use the trash button beside a saved analysis, or **Delete analysis** in its detail view, to remove it. A confirmation dialog names the analysis and offers **Keep analysis** or **Delete analysis**. Deletion removes the saved dataset, script, logs, sources and result. For running jobs, the missing record invalidates every attempt token; the worker stops execution and cleans up its sandbox. Queued duplicate task IDs become no-ops. Deleted analyses cannot be downloaded or retrieved afterward. Research threads remain saved, including historical references to deleted analyses.
+
+The interface uses a light ivory/sage palette with black text across the market desk, research and Analysis lab. Canvas charts use matching light surfaces and darker series colors; the page layout is unchanged.
+
 ## How the technologies are used
 
 | Technology | Responsibility and code |
@@ -224,7 +228,7 @@ Tests mock external providers; the smoke scripts call real ones. Backend coverag
 
 Verification completed on **2026-11-11**:
 
-- **39 backend tests passed**; targeted Python lint/syntax checks, uv lock consistency and Git whitespace checks passed.
+- **46 backend tests passed** after the analysis-deletion extension; targeted Python lint/syntax checks, uv lock consistency and Git whitespace checks passed. Deletion tests cover queued, running, retrying and terminal jobs, late-result suppression, sandbox cleanup, local-origin protection and persistence after reopening SQLite.
 - TypeScript and the final Docker production frontend build passed. App, Redis and worker health checks passed; the scheduler was running.
 - Live market/SEC checks passed: Nasdaq directory, all six history ranges, snapshots, upstream IEX authentication/subscription, company financials and normalized comparisons. The regular market was closed during these checks, so a new live market tick was not observed.
 - The scenario result matched the independently calculated `10000 × 1.08^(63/252)` baseline and its 10% shocked value. Real E2B risk, projection and custom Python runs saved valid results and exports.

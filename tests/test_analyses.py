@@ -132,7 +132,8 @@ async def test_result_stream_is_bounded_even_if_reported_file_size_is_zero():
     assert closed
 
 
-async def test_cancellation_kills_running_sandbox_and_suppresses_result(tmp_path):
+@pytest.mark.parametrize('action', ['cancel', 'delete'])
+async def test_cancellation_kills_running_sandbox_and_suppresses_result(tmp_path, action):
     store = Store(tmp_path); jobs = JobStore(store)
     job, token = jobs.claim(jobs.create(AnalysisInput())['id'])
     entered, killed = asyncio.Event(), []
@@ -147,9 +148,13 @@ async def test_cancellation_kills_running_sandbox_and_suppresses_result(tmp_path
     async with httpx.AsyncClient(transport=httpx.MockTransport(lambda _: httpx.Response(200, json=history('AAPL')))) as client:
         task = asyncio.create_task(execute_analysis(Settings(_env_file=None), jobs, job, token, create, client))
         await asyncio.wait_for(entered.wait(), 5)
-        jobs.cancel(job['id'])
+        getattr(jobs, action)(job['id'])
         await asyncio.wait_for(task, 4)
-    assert jobs.get(job['id'])['status'] == 'cancelled' and not jobs.get(job['id'])['result']
+    if action == 'delete':
+        assert jobs.get(job['id']) is None and jobs.claim(job['id']) is None
+        assert jobs.update(job['id'], token=token, status='complete', result={'summary': 'late'}) is None
+    else:
+        assert jobs.get(job['id'])['status'] == 'cancelled' and not jobs.get(job['id'])['result']
     assert killed
     store.close()
 
@@ -189,6 +194,29 @@ def test_job_api_validation_status_exports_and_retry(tmp_path):
         assert "'=FORMULA()" in csv.text and '-3' in csv.text
         assert csv.headers['content-disposition'].endswith('.csv"')
         assert client.get('/api/analyses/nope').status_code == 404
+
+
+@pytest.mark.parametrize('status', ['queued', 'running', 'retrying', 'complete', 'failed', 'cancelled'])
+def test_delete_analysis_removes_all_saved_content_and_persists(tmp_path, status):
+    settings = Settings(_env_file=None, data_dir=tmp_path)
+    app = create_app(settings, httpx.MockTransport(lambda _: httpx.Response(503)))
+    with TestClient(app) as client:
+        jobs = app.state.jobs.jobs
+        key = jobs.create(AnalysisInput())['id']
+        _, token = jobs.claim(key)
+        jobs.update(key, status=status, result={'summary': 'saved result'}, dataset={'prices': []},
+                    code='saved script', logs={'stdout': 'saved log'}, sources=[{'id': 'saved source'}])
+        assert client.delete(f'/api/analyses/{key}', headers={'Origin': 'https://evil.example'}).status_code == 403
+        response = client.delete(f'/api/analyses/{key}')
+        assert response.status_code == 200 and response.json()['deleted'] == key
+        assert jobs.get(key) is None and jobs.claim(key) is None
+        assert jobs.update(key, token=token, allowed={'running'}, status='complete') is None
+        assert client.get('/api/analyses').json()['analyses'] == []
+        assert client.get(f'/api/analyses/{key}').status_code == 404
+        assert client.get(f'/api/analyses/{key}/download/result').status_code == 404
+        assert client.delete(f'/api/analyses/{key}').status_code == 404
+    with TestClient(create_app(settings, httpx.MockTransport(lambda _: httpx.Response(503)))) as client:
+        assert client.get(f'/api/analyses/{key}').status_code == 404
 
 
 def test_worker_transient_retries_are_bounded_and_permanent_errors_do_not_retry(tmp_path, monkeypatch):
