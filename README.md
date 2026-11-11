@@ -35,7 +35,7 @@ The app binds to loopback only, runs as a non-root container user, and uses a re
 ## What works
 
 - **Research assistant:** saved conversations, follow-ups, sourced SEC financials/earnings/valuation, company comparisons, progress/tool traces, cancellation and thread deletion with confirmation.
-- **Analysis lab:** historical risk, 500-path bootstrap projections, user-defined growth/shock scenarios and custom Python, with interactive result charts/tables, saved inputs/scripts/data, logs, downloads, progress, cancellation and retries.
+- **Analysis lab:** historical risk, 500-path bootstrap projections, user-defined growth/shock scenarios and custom Python, with interactive result charts/tables, saved inputs/scripts/data, logs, downloads, progress, cancellation, retries and deletion with confirmation.
 - **AI-requested calculations:** Gemini calls seven actual MCP tools, including background job submission and reading completed results. Research cards open the saved analysis directly.
 
 - Search the active Nasdaq directory supplied by Alpaca, by ticker or company name. Backend validation rejects other listing exchanges on search, stock, snapshot, watchlist and stream endpoints.

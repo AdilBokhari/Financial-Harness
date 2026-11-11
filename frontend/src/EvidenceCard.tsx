@@ -2,9 +2,10 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { Activity, ArrowUpRight, BarChart3, ExternalLink, FileText, Info } from 'lucide-react';
 import { ColorType, createChart, LineSeries, type UTCTimestamp } from 'lightweight-charts';
 import { MarketChart } from './MarketChart';
+import { chartTheme, seriesPalette } from './chartTheme';
 import type { ComparisonData, Evidence, Fact, FinancialData, FiscalRow, Source, TechnicalData } from './researchTypes';
 
-const palette = ['#bedf96', '#a8a6e3', '#83b9d0'];
+const palette = seriesPalette;
 export const formatNumber = (value: number | null | undefined, kind = 'number') => {
   if (value == null || !Number.isFinite(value)) return '—';
   if (kind === 'percent') return `${value.toFixed(2)}%`;
@@ -22,8 +23,9 @@ export function EvidenceChart({ series, percent = false, valueKind = 'usd' }: { 
   useEffect(() => {
     if (!el.current || !series.some(s => s.points.length)) return;
     const chart = createChart(el.current, {
-      autoSize: true, layout: { background: { type: ColorType.Solid, color: '#171e17' }, textColor: '#93a489', fontFamily: 'DM Sans, Segoe UI, sans-serif', fontSize: 10, attributionLogo: true },
-      grid: { horzLines: { color: '#2a3427' }, vertLines: { visible: false } },
+      autoSize: true, layout: { background: { type: ColorType.Solid, color: chartTheme.background }, textColor: chartTheme.text, fontFamily: 'DM Sans, Segoe UI, sans-serif', fontSize: 10, attributionLogo: true },
+      grid: { horzLines: { color: chartTheme.grid }, vertLines: { visible: false } },
+      crosshair: { vertLine: { color: chartTheme.crosshair, labelBackgroundColor: chartTheme.crosshairLabel }, horzLine: { color: chartTheme.crosshair, labelBackgroundColor: chartTheme.crosshairLabel } },
       timeScale: { borderVisible: false, rightOffset: 2 }, rightPriceScale: { borderVisible: false },
       localization: { priceFormatter: (value: number) => percent ? `${value.toFixed(1)}%` : formatNumber(value, valueKind) },
     });
