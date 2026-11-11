@@ -1,0 +1,17 @@
+.env
+.env.*
+.git
+.venv
+.uv-cache
+.uv-python
+.npm-cache
+**/.npm-cache
+**/*.tsbuildinfo
+**/node_modules
+frontend/dist
+data
+artifacts
+**/__pycache__
+.pytest_cache
+.ruff_cache
+tests
