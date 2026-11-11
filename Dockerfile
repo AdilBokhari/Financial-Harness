@@ -10,7 +10,7 @@ COPY --from=ghcr.io/astral-sh/uv:0.13.0 /uv /uvx /bin/
 WORKDIR /app
 ENV UV_COMPILE_BYTECODE=1 UV_LINK_MODE=copy PYTHONUNBUFFERED=1 DATA_DIR=/app/data
 COPY pyproject.toml uv.lock ./
-RUN uv sync --frozen --no-dev
+RUN --mount=type=cache,target=/root/.cache/uv uv sync --frozen --no-dev
 COPY backend/ ./backend/
 COPY --from=frontend /ui/dist/ ./frontend/dist/
 RUN groupadd --gid 10001 app && useradd --uid 10001 --gid app --no-create-home app \

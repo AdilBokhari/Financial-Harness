@@ -1,12 +1,14 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
 import {
   Activity, ArrowDownRight, ArrowUpRight, ArrowUpRight as OpenIcon, CandlestickChart,
   Check, ChevronDown, Clock3, Download, Globe2, Info, LayoutDashboard, LineChart,
-  ListFilter, LoaderCircle, Plus, Radio, RefreshCw, Search, Star, Table2, X,
+  ListFilter, LoaderCircle, Plus, Radio, RefreshCw, Search, Sparkles, Star, Table2, X,
 } from 'lucide-react';
 import { api, usePoll, useStream } from './api';
 import { MarketChart } from './MarketChart';
 import type { Asset, Clock, History, MarketEvent, Snapshot, StreamStatus, Watchlist } from './types';
+
+const AssistantWorkspace = lazy(() => import('./AssistantWorkspace'));
 
 const cash = (n?: number | null) => n == null ? '—' : n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const number = (n?: number | null) => n == null ? '—' : Intl.NumberFormat('en-US', { notation: 'compact', maximumFractionDigits: 2 }).format(n);
@@ -59,6 +61,7 @@ function SearchDialog({ open, close, select, watchlist }: {
 }
 
 export default function App() {
+  const [view, setView] = useState<'market' | 'research'>('market');
   const [symbol, setSymbol] = useState(() => {
     try { return localStorage.getItem('meridian-symbol') || 'AAPL'; } catch { return 'AAPL'; }
   });
@@ -175,7 +178,8 @@ export default function App() {
     <div className="workspace">
       <aside className="sidebar">
         <div className="sidebar-heading">WORKSPACE</div>
-        <div className="nav-item active"><LayoutDashboard size={17} /><span>Market desk</span><span className="nav-dot" /></div>
+        <button className={`nav-item ${view === 'market' ? 'active' : ''}`} onClick={() => setView('market')}><LayoutDashboard size={17} /><span>Market desk</span>{view === 'market' && <span className="nav-dot" />}</button>
+        <button className={`nav-item ${view === 'research' ? 'active' : ''}`} onClick={() => setView('research')}><Sparkles size={17} /><span>Research assistant</span>{view === 'research' && <span className="nav-dot" />}</button>
         <div className="watchlist-heading"><span>YOUR WATCHLIST <b>{watch.data?.symbols.length ?? '—'}</b></span><button className="icon-button" onClick={() => setSearchOpen(true)} aria-label="Find a Nasdaq symbol"><Plus size={17} /></button></div>
         <div className="watchlist-columns"><span>Symbol / company</span><span>Price / change</span></div>
         <div className="watchlist" aria-label="Saved Nasdaq watchlist">
@@ -195,11 +199,12 @@ export default function App() {
         </div>
         <button className="add-symbol" onClick={() => setSearchOpen(true)}><Plus size={15} /> Find a symbol</button>
         <div className="sidebar-bottom"><div className="feed-card"><div><Radio size={16} /><b>Your market connection</b></div><p>Nasdaq listings.<br />Real-time IEX observations.</p><span className="feed-pill">ALPACA · IEX FEED</span></div>
-          <div className="sidebar-footer"><span className={`status-dot ${status?.state === 'connected' ? 'on' : ''}`} />{status?.state === 'connected' ? 'Stream connected' : 'Connecting / unavailable'}<span>v0.1</span></div>
+          <div className="sidebar-footer"><span className={`status-dot ${status?.state === 'connected' ? 'on' : ''}`} />{status?.state === 'connected' ? 'Stream connected' : 'Connecting / unavailable'}<span>v0.2</span></div>
         </div>
       </aside>
 
       <main>
+        {view === 'research' ? <Suspense fallback={<div className="research-loading"><LoaderCircle size={23} className="spin" />Opening research workspace…</div>}><AssistantWorkspace symbol={symbol} /></Suspense> : <>
         <div className="page-heading"><div><div className="eyebrow">THE BIG PICTURE, IN FOCUS</div><h1>Market desk<span>.</span></h1><p>A clearer view of the companies you follow.</p></div>
           <div className="page-heading-right"><div className={`market-badge ${marketOpen ? 'is-open' : ''}`}><span className="status-dot" />{clock.data && now - Date.parse(clock.data.timestamp) < 90000 ? (marketOpen ? 'Market open' : 'Market closed') : 'Market status unavailable'}</div>
             <span className="market-clock"><Clock3 size={12} />{new Date(now).toLocaleTimeString('en-US', { timeZone: 'America/New_York', hour: '2-digit', minute: '2-digit', hour12: false })} New York</span></div>
@@ -262,6 +267,7 @@ export default function App() {
 
         <footer className="page-footer"><span><Info size={13} />Market research workspace · No order execution</span><span>Data: Alpaca IEX <i>·</i> Charts by <a href="https://www.tradingview.com/" target="_blank" rel="noreferrer">TradingView</a></span></footer>
         {clock.data && <div className="next-session">{marketOpen ? `Regular session closes ${etDate(clock.data.next_close, true)} ET` : `Next regular session opens ${etDate(clock.data.next_open, true)} ET`} · Candles refresh on IEX bar updates and every minute. Trades and quotes stream as received.</div>}
+        </>}
       </main>
     </div>
     <SearchDialog open={searchOpen} close={() => setSearchOpen(false)} select={select} watchlist={watch.data?.symbols ?? []} />

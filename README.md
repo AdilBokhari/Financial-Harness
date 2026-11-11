@@ -1,6 +1,8 @@
 # Meridian · Nasdaq Market Desk
 
-A local Part 1 demo for researching **Nasdaq-listed stocks and ETFs**, using actual Alpaca IEX observations. No mock prices, order execution, AI calls, cloud deployment or external database is involved.
+A local research demo for **Nasdaq-listed stocks and ETFs**, using actual Alpaca IEX observations, SEC filings and Gemini. Part 1 provides the market desk; Part 2 adds the research assistant and MCP tools. No mock prices, order execution, cloud deployment or external database is involved.
+
+**Part 2 usage, configuration, tools, financial semantics and verification: [docs/part2.md](docs/part2.md).**
 
 ## Run with Docker
 
@@ -28,7 +30,7 @@ docker compose start
 
 The named `market-data` volume preserves watchlists and cached observations through restarts and rebuilds. `docker compose down` also preserves it; `down -v` permanently deletes this demo's saved data.
 
-The app binds to loopback only, runs as a non-root container user, and uses a read-only container filesystem with a writable database volume. Only the Alpaca settings are passed to the container. Gemini and E2B keys are reserved in the local `.env` and are unused in Part 1.
+The app binds to loopback only, runs as a non-root container user, and uses a read-only container filesystem with a writable database volume. Alpaca, Gemini and SEC settings are passed to the backend; credentials never enter browser code. E2B remains unused until Part 3.
 
 ## What works
 
@@ -115,4 +117,4 @@ SQLite lives at `data/market.db` outside Docker and `/app/data/market.db` inside
 
 ## Deferred
 
-Gemini conversation, MCP research tools and SEC fundamentals belong to Part 2. Python sandbox execution, Celery/Redis workers, projections and saved long-running analyses belong to Part 3. GitHub/Jira/boards, CI/CD, cloud deployment, presentation and architecture diagram remain outside this implementation.
+Part 2's Gemini conversation, MCP research tools and SEC fundamentals are implemented; see [docs/part2.md](docs/part2.md). Python sandbox execution, Celery/Redis workers, projections and saved long-running analyses belong to Part 3. Jira/boards, CI/CD, cloud deployment, presentation and architecture diagram remain outside this implementation.
