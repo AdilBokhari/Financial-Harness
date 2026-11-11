@@ -1,0 +1,27 @@
+name: meridian-market-desk
+services:
+  app:
+    build: .
+    ports:
+      - "127.0.0.1:${APP_PORT:-3000}:8000"
+    environment:
+      APCA_API_KEY_ID: ${APCA_API_KEY_ID:?Set APCA_API_KEY_ID in .env}
+      APCA_API_SECRET_KEY: ${APCA_API_SECRET_KEY:?Set APCA_API_SECRET_KEY in .env}
+      ALPACA_DEFAULT_FEED: ${ALPACA_DEFAULT_FEED:-iex}
+      ALPACA_TRADING_BASE_URL: ${ALPACA_TRADING_BASE_URL:-https://paper-api.alpaca.markets}
+      DATA_DIR: /app/data
+    volumes:
+      - market-data:/app/data
+    init: true
+    restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    read_only: true
+    tmpfs:
+      - /tmp:size=32m
+    mem_limit: 512m
+
+volumes:
+  market-data:
