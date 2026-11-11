@@ -1,0 +1,230 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="2200" height="1600" viewBox="0 0 2200 1600">
+<title>Meridian Financial Harness architecture</title>
+<desc>AWS-inspired diagram of the actual local Docker Compose app, browser, FastAPI and React, AI harness and MCP, Redis, Celery worker and beat, SQLite, Alpaca, SEC, Gemini and E2B. No AWS deployment is represented.</desc>
+<rect width="100%" height="100%" fill="white"/>
+<rect x="44" y="42" width="8" height="76" rx="0" fill="#ED7100" stroke="#ED7100" stroke-width="0"/>
+<text x="74" y="40" font-family="Segoe UI,Arial,sans-serif" font-size="16" font-weight="650" fill="#ED7100" text-anchor="start" dominant-baseline="text-before-edge">MERIDIAN / FINANCIAL HARNESS</text>
+<text x="72" y="68" font-family="Segoe UI,Arial,sans-serif" font-size="42" font-weight="650" fill="#17212E" text-anchor="start" dominant-baseline="text-before-edge">Application architecture</text>
+<text x="74" y="126" font-family="Segoe UI,Arial,sans-serif" font-size="20" font-weight="400" fill="#526170" text-anchor="start" dominant-baseline="text-before-edge">AWS-inspired service layout  ·  Actual local implementation  ·  No AWS deployment</text>
+<rect x="350" y="200" width="1280" height="1230" rx="10" fill="#F7F8FA" stroke="#AAB5C0" stroke-width="1.8"/>
+<text x="376" y="221" font-family="Segoe UI,Arial,sans-serif" font-size="18" font-weight="650" fill="#17212E" text-anchor="start" dominant-baseline="text-before-edge">LOCAL DOCKER COMPOSE</text>
+<text x="376" y="250" font-family="Segoe UI,Arial,sans-serif" font-size="16" font-weight="400" fill="#526170" text-anchor="start" dominant-baseline="text-before-edge">Private service network  /  one app, one worker, one broker, one scheduler</text>
+<text x="1710" y="222" font-family="Segoe UI,Arial,sans-serif" font-size="18" font-weight="650" fill="#17212E" text-anchor="start" dominant-baseline="text-before-edge">EXTERNAL PROVIDERS</text>
+<text x="1710" y="251" font-family="Segoe UI,Arial,sans-serif" font-size="16" font-weight="400" fill="#526170" text-anchor="start" dominant-baseline="text-before-edge">Remote APIs; not hosted in Compose</text>
+<polyline points="290,537 520,537" fill="none" stroke="#2776A6" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="520,537 509.0,542.0 509.0,532.0" fill="#2776A6"/>
+<polygon points="290,537 301.0,532.0 301.0,542.0" fill="#2776A6"/>
+<polyline points="1160,350 1710,350" fill="none" stroke="#7850B5" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="1710,350 1699.0,355.0 1699.0,345.0" fill="#7850B5"/>
+<polygon points="1160,350 1171.0,345.0 1171.0,355.0" fill="#7850B5"/>
+<polyline points="1160,640 1400,640 1400,565 1710,565" fill="none" stroke="#168274" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="1710,565 1699.0,570.0 1699.0,560.0" fill="#168274"/>
+<polygon points="1160,640 1171.0,635.0 1171.0,645.0" fill="#168274"/>
+<polyline points="1160,715 1530,715 1530,765 1710,765" fill="none" stroke="#168274" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="1710,765 1699.0,770.0 1699.0,760.0" fill="#168274"/>
+<polygon points="1160,715 1171.0,710.0 1171.0,720.0" fill="#168274"/>
+<polyline points="640,760 640,1080" fill="none" stroke="#BE3A75" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="9 6"/>
+<polygon points="640,1080 635.0,1069.0 645.0,1069.0" fill="#BE3A75"/>
+<polyline points="990,760 990,865" fill="none" stroke="#2776A6" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="990,865 985.0,854.0 995.0,854.0" fill="#2776A6"/>
+<polygon points="990,760 995.0,771.0 985.0,771.0" fill="#2776A6"/>
+<polyline points="890,1165 1130,1165" fill="none" stroke="#BE3A75" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="9 6"/>
+<polygon points="1130,1165 1119.0,1170.0 1119.0,1160.0" fill="#BE3A75"/>
+<polygon points="890,1165 901.0,1160.0 901.0,1170.0" fill="#BE3A75"/>
+<polyline points="1220,1080 1220,1010" fill="none" stroke="#2776A6" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="1220,1010 1225.0,1021.0 1215.0,1021.0" fill="#2776A6"/>
+<polygon points="1220,1080 1215.0,1069.0 1225.0,1069.0" fill="#2776A6"/>
+<polyline points="1345,1080 1345,815 1100,815 1100,760" fill="none" stroke="#2776A6" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="1100,760 1105.0,771.0 1095.0,771.0" fill="#2776A6"/>
+<polygon points="1345,1080 1340.0,1069.0 1350.0,1069.0" fill="#2776A6"/>
+<polyline points="1560,1165 1710,1165" fill="none" stroke="#ED7100" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="1710,1165 1699.0,1170.0 1699.0,1160.0" fill="#ED7100"/>
+<polygon points="1560,1165 1571.0,1160.0 1571.0,1170.0" fill="#ED7100"/>
+<polyline points="705,1300 705,1250" fill="none" stroke="#BE3A75" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="9 6"/>
+<polygon points="705,1250 710.0,1261.0 700.0,1261.0" fill="#BE3A75"/>
+<rect x="40" y="450" width="250" height="175" rx="6" fill="white" stroke="#D8DEE5" stroke-width="1.5"/>
+<rect x="40" y="450" width="250" height="5" rx="0" fill="#526170" stroke="#526170" stroke-width="0"/>
+<rect x="60" y="474" width="50" height="50" rx="2" fill="#526170" stroke="#526170" stroke-width="1.5"/>
+<rect x="69" y="486" width="32" height="26" rx="1" fill="#526170" stroke="white" stroke-width="2"/>
+<polyline points="69,493 101,493" fill="none" stroke="white" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="124" y="472" font-family="Segoe UI,Arial,sans-serif" font-size="23" font-weight="650" fill="#17212E" text-anchor="start" dominant-baseline="text-before-edge">Browser</text>
+<text x="124" y="505" font-family="Segoe UI,Arial,sans-serif" font-size="16" font-weight="400" fill="#526170" text-anchor="start" dominant-baseline="text-before-edge">localhost:3000</text>
+<text x="62" y="550" font-family="Segoe UI,Arial,sans-serif" font-size="17" font-weight="400" fill="#526170" text-anchor="start" dominant-baseline="text-before-edge">React + TypeScript</text>
+<text x="62" y="577" font-family="Segoe UI,Arial,sans-serif" font-size="17" font-weight="400" fill="#526170" text-anchor="start" dominant-baseline="text-before-edge">Three product workspaces</text>
+<rect x="520" y="300" width="640" height="460" rx="6" fill="white" stroke="#D8DEE5" stroke-width="1.5"/>
+<rect x="520" y="300" width="640" height="5" rx="0" fill="#ED7100" stroke="#ED7100" stroke-width="0"/>
+<rect x="544" y="326" width="50" height="50" rx="2" fill="#ED7100" stroke="#ED7100" stroke-width="1.5"/>
+<rect x="557" y="339" width="24" height="24" rx="1" fill="#ED7100" stroke="white" stroke-width="2"/>
+<polyline points="562,334 562,339" fill="none" stroke="white" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="562,363 562,368" fill="none" stroke="white" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="569,334 569,339" fill="none" stroke="white" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="569,363 569,368" fill="none" stroke="white" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="576,334 576,339" fill="none" stroke="white" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="576,363 576,368" fill="none" stroke="white" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="610" y="323" font-family="Segoe UI,Arial,sans-serif" font-size="26" font-weight="650" fill="#17212E" text-anchor="start" dominant-baseline="text-before-edge">App container</text>
+<text x="610" y="360" font-family="Segoe UI,Arial,sans-serif" font-size="18" font-weight="400" fill="#526170" text-anchor="start" dominant-baseline="text-before-edge">FastAPI  ·  React bundle served by the app</text>
+<rect x="544" y="405" width="592" height="58" rx="5" fill="#F3F6FA" stroke="#E4E9F0" stroke-width="1.5"/>
+<text x="840" y="422" font-family="Segoe UI,Arial,sans-serif" font-size="18" font-weight="400" fill="#17212E" text-anchor="middle" dominant-baseline="text-before-edge">Market desk  /  Research assistant  /  Analysis lab</text>
+<rect x="544" y="491" width="260" height="119" rx="5" fill="#F7F3FC" stroke="#DDD0EC" stroke-width="1.5"/>
+<text x="564" y="508" font-family="Segoe UI,Arial,sans-serif" font-size="22" font-weight="650" fill="#17212E" text-anchor="start" dominant-baseline="text-before-edge">AI harness</text>
+<text x="564" y="544" font-family="Segoe UI,Arial,sans-serif" font-size="16" font-weight="400" fill="#526170" text-anchor="start" dominant-baseline="text-before-edge">Gemini SDK · bounded tools</text>
+<text x="564" y="569" font-family="Segoe UI,Arial,sans-serif" font-size="16" font-weight="400" fill="#526170" text-anchor="start" dominant-baseline="text-before-edge">Context, citations, permissions</text>
+<rect x="854" y="491" width="282" height="119" rx="5" fill="#F7F3FC" stroke="#DDD0EC" stroke-width="1.5"/>
+<text x="874" y="508" font-family="Segoe UI,Arial,sans-serif" font-size="22" font-weight="650" fill="#17212E" text-anchor="start" dominant-baseline="text-before-edge">MCP server /mcp/</text>
+<text x="874" y="544" font-family="Segoe UI,Arial,sans-serif" font-size="16" font-weight="400" fill="#526170" text-anchor="start" dominant-baseline="text-before-edge">Seven permitted tools</text>
+<text x="874" y="569" font-family="Segoe UI,Arial,sans-serif" font-size="16" font-weight="400" fill="#526170" text-anchor="start" dominant-baseline="text-before-edge">Research + analysis job API</text>
+<polyline points="804,553 854,553" fill="none" stroke="#7850B5" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="854,553 843.0,558.0 843.0,548.0" fill="#7850B5"/>
+<polygon points="804,553 815.0,548.0 815.0,558.0" fill="#7850B5"/>
+<text x="829" y="521" font-family="Segoe UI,Arial,sans-serif" font-size="12" font-weight="400" fill="#7850B5" text-anchor="middle" dominant-baseline="text-before-edge">HTTP</text>
+<text x="544" y="647" font-family="Segoe UI,Arial,sans-serif" font-size="17" font-weight="400" fill="#526170" text-anchor="start" dominant-baseline="text-before-edge">Alpaca / SEC clients + deterministic research calculations</text>
+<text x="544" y="677" font-family="Segoe UI,Arial,sans-serif" font-size="17" font-weight="400" fill="#526170" text-anchor="start" dominant-baseline="text-before-edge">REST API · live IEX hub · streamed answers · job progress</text>
+<text x="544" y="707" font-family="Segoe UI,Arial,sans-serif" font-size="17" font-weight="400" fill="#526170" text-anchor="start" dominant-baseline="text-before-edge">Build: Vite frontend + uv.lock → shared Docker image</text>
+<rect x="920" y="865" width="390" height="145" rx="6" fill="white" stroke="#D8DEE5" stroke-width="1.5"/>
+<rect x="920" y="865" width="390" height="5" rx="0" fill="#2776A6" stroke="#2776A6" stroke-width="0"/>
+<rect x="940" y="889" width="50" height="50" rx="2" fill="#2776A6" stroke="#2776A6" stroke-width="1.5"/>
+<polyline points="952,903 978,903" fill="none" stroke="white" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="952,912 978,912" fill="none" stroke="white" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="952,921 978,921" fill="none" stroke="white" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="952,902 952,924 978,924 978,902" fill="none" stroke="white" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="1004" y="887" font-family="Segoe UI,Arial,sans-serif" font-size="23" font-weight="650" fill="#17212E" text-anchor="start" dominant-baseline="text-before-edge">SQLite + WAL</text>
+<text x="1004" y="920" font-family="Segoe UI,Arial,sans-serif" font-size="16" font-weight="400" fill="#2776A6" text-anchor="start" dominant-baseline="text-before-edge">market-data named volume</text>
+<text x="942" y="965" font-family="Segoe UI,Arial,sans-serif" font-size="17" font-weight="400" fill="#526170" text-anchor="start" dominant-baseline="text-before-edge">Watchlist, cache, threads, jobs, results</text>
+<rect x="520" y="1080" width="370" height="170" rx="6" fill="white" stroke="#D8DEE5" stroke-width="1.5"/>
+<rect x="520" y="1080" width="370" height="5" rx="0" fill="#BE3A75" stroke="#BE3A75" stroke-width="0"/>
+<rect x="540" y="1104" width="50" height="50" rx="2" fill="#BE3A75" stroke="#BE3A75" stroke-width="1.5"/>
+<rect x="551" y="1117" width="6" height="24" rx="0" fill="#BE3A75" stroke="white" stroke-width="1.5"/>
+<rect x="561" y="1117" width="6" height="24" rx="0" fill="#BE3A75" stroke="white" stroke-width="1.5"/>
+<rect x="571" y="1117" width="6" height="24" rx="0" fill="#BE3A75" stroke="white" stroke-width="1.5"/>
+<text x="604" y="1102" font-family="Segoe UI,Arial,sans-serif" font-size="23" font-weight="650" fill="#17212E" text-anchor="start" dominant-baseline="text-before-edge">Redis</text>
+<text x="604" y="1135" font-family="Segoe UI,Arial,sans-serif" font-size="16" font-weight="400" fill="#BE3A75" text-anchor="start" dominant-baseline="text-before-edge">Celery message broker</text>
+<text x="542" y="1180" font-family="Segoe UI,Arial,sans-serif" font-size="17" font-weight="400" fill="#526170" text-anchor="start" dominant-baseline="text-before-edge">Task IDs · queue-data volume</text>
+<text x="542" y="1207" font-family="Segoe UI,Arial,sans-serif" font-size="17" font-weight="400" fill="#526170" text-anchor="start" dominant-baseline="text-before-edge">Append-only persistence (AOF)</text>
+<rect x="1130" y="1080" width="430" height="170" rx="6" fill="white" stroke="#D8DEE5" stroke-width="1.5"/>
+<rect x="1130" y="1080" width="430" height="5" rx="0" fill="#ED7100" stroke="#ED7100" stroke-width="0"/>
+<rect x="1150" y="1104" width="50" height="50" rx="2" fill="#ED7100" stroke="#ED7100" stroke-width="1.5"/>
+<rect x="1163" y="1117" width="24" height="24" rx="1" fill="#ED7100" stroke="white" stroke-width="2"/>
+<polyline points="1168,1112 1168,1117" fill="none" stroke="white" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="1168,1141 1168,1146" fill="none" stroke="white" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="1175,1112 1175,1117" fill="none" stroke="white" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="1175,1141 1175,1146" fill="none" stroke="white" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="1182,1112 1182,1117" fill="none" stroke="white" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="1182,1141 1182,1146" fill="none" stroke="white" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="1214" y="1102" font-family="Segoe UI,Arial,sans-serif" font-size="23" font-weight="650" fill="#17212E" text-anchor="start" dominant-baseline="text-before-edge">Celery worker</text>
+<text x="1214" y="1135" font-family="Segoe UI,Arial,sans-serif" font-size="16" font-weight="400" fill="#ED7100" text-anchor="start" dominant-baseline="text-before-edge">One execution slot</text>
+<text x="1152" y="1180" font-family="Segoe UI,Arial,sans-serif" font-size="17" font-weight="400" fill="#526170" text-anchor="start" dominant-baseline="text-before-edge">Claims, progress, retries, cancellation</text>
+<text x="1152" y="1207" font-family="Segoe UI,Arial,sans-serif" font-size="17" font-weight="400" fill="#526170" text-anchor="start" dominant-baseline="text-before-edge">Runs scripts only in remote E2B</text>
+<rect x="520" y="1300" width="370" height="95" rx="6" fill="white" stroke="#D8DEE5" stroke-width="1.5"/>
+<rect x="540" y="1323" width="50" height="50" rx="2" fill="#BE3A75" stroke="#BE3A75" stroke-width="1.5"/>
+<rect x="553" y="1336" width="24" height="24" rx="1" fill="#BE3A75" stroke="white" stroke-width="2"/>
+<polyline points="558,1331 558,1336" fill="none" stroke="white" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="558,1360 558,1365" fill="none" stroke="white" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="565,1331 565,1336" fill="none" stroke="white" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="565,1360 565,1365" fill="none" stroke="white" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="572,1331 572,1336" fill="none" stroke="white" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="572,1360 572,1365" fill="none" stroke="white" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="607" y="1320" font-family="Segoe UI,Arial,sans-serif" font-size="23" font-weight="650" fill="#17212E" text-anchor="start" dominant-baseline="text-before-edge">Celery beat</text>
+<text x="607" y="1355" font-family="Segoe UI,Arial,sans-serif" font-size="16" font-weight="400" fill="#526170" text-anchor="start" dominant-baseline="text-before-edge">Schedules recovery dispatcher</text>
+<rect x="1710" y="300" width="420" height="120" rx="6" fill="white" stroke="#D8DEE5" stroke-width="1.5"/>
+<rect x="1710" y="300" width="420" height="5" rx="0" fill="#7850B5" stroke="#7850B5" stroke-width="0"/>
+<rect x="1730" y="324" width="50" height="50" rx="2" fill="#7850B5" stroke="#7850B5" stroke-width="1.5"/>
+<rect x="1743" y="337" width="24" height="24" rx="1" fill="#7850B5" stroke="white" stroke-width="2"/>
+<polyline points="1748,332 1748,337" fill="none" stroke="white" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="1748,361 1748,366" fill="none" stroke="white" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="1755,332 1755,337" fill="none" stroke="white" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="1755,361 1755,366" fill="none" stroke="white" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="1762,332 1762,337" fill="none" stroke="white" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="1762,361 1762,366" fill="none" stroke="white" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="1794" y="322" font-family="Segoe UI,Arial,sans-serif" font-size="23" font-weight="650" fill="#17212E" text-anchor="start" dominant-baseline="text-before-edge">Google Gemini</text>
+<text x="1794" y="355" font-family="Segoe UI,Arial,sans-serif" font-size="16" font-weight="400" fill="#7850B5" text-anchor="start" dominant-baseline="text-before-edge">Model API</text>
+<text x="1732" y="400" font-family="Segoe UI,Arial,sans-serif" font-size="17" font-weight="400" fill="#526170" text-anchor="start" dominant-baseline="text-before-edge">Tool decisions + cited synthesis</text>
+<rect x="1710" y="500" width="420" height="130" rx="6" fill="white" stroke="#D8DEE5" stroke-width="1.5"/>
+<rect x="1710" y="500" width="420" height="5" rx="0" fill="#168274" stroke="#168274" stroke-width="0"/>
+<rect x="1730" y="524" width="50" height="50" rx="2" fill="#168274" stroke="#168274" stroke-width="1.5"/>
+<rect x="1743" y="537" width="24" height="24" rx="1" fill="#168274" stroke="white" stroke-width="2"/>
+<polyline points="1748,532 1748,537" fill="none" stroke="white" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="1748,561 1748,566" fill="none" stroke="white" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="1755,532 1755,537" fill="none" stroke="white" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="1755,561 1755,566" fill="none" stroke="white" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="1762,532 1762,537" fill="none" stroke="white" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="1762,561 1762,566" fill="none" stroke="white" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="1794" y="522" font-family="Segoe UI,Arial,sans-serif" font-size="23" font-weight="650" fill="#17212E" text-anchor="start" dominant-baseline="text-before-edge">Alpaca IEX</text>
+<text x="1794" y="555" font-family="Segoe UI,Arial,sans-serif" font-size="16" font-weight="400" fill="#168274" text-anchor="start" dominant-baseline="text-before-edge">Market data API</text>
+<text x="1732" y="600" font-family="Segoe UI,Arial,sans-serif" font-size="17" font-weight="400" fill="#526170" text-anchor="start" dominant-baseline="text-before-edge">Nasdaq assets · bars · snapshots · live feed</text>
+<rect x="1710" y="700" width="420" height="130" rx="6" fill="white" stroke="#D8DEE5" stroke-width="1.5"/>
+<rect x="1710" y="700" width="420" height="5" rx="0" fill="#168274" stroke="#168274" stroke-width="0"/>
+<rect x="1730" y="724" width="50" height="50" rx="2" fill="#168274" stroke="#168274" stroke-width="1.5"/>
+<rect x="1743" y="737" width="24" height="24" rx="1" fill="#168274" stroke="white" stroke-width="2"/>
+<polyline points="1748,732 1748,737" fill="none" stroke="white" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="1748,761 1748,766" fill="none" stroke="white" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="1755,732 1755,737" fill="none" stroke="white" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="1755,761 1755,766" fill="none" stroke="white" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="1762,732 1762,737" fill="none" stroke="white" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="1762,761 1762,766" fill="none" stroke="white" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="1794" y="722" font-family="Segoe UI,Arial,sans-serif" font-size="23" font-weight="650" fill="#17212E" text-anchor="start" dominant-baseline="text-before-edge">SEC EDGAR</text>
+<text x="1794" y="755" font-family="Segoe UI,Arial,sans-serif" font-size="16" font-weight="400" fill="#168274" text-anchor="start" dominant-baseline="text-before-edge">Public company data</text>
+<text x="1732" y="800" font-family="Segoe UI,Arial,sans-serif" font-size="17" font-weight="400" fill="#526170" text-anchor="start" dominant-baseline="text-before-edge">Company facts · statements · filings</text>
+<rect x="1710" y="1040" width="420" height="210" rx="6" fill="white" stroke="#D8DEE5" stroke-width="1.5"/>
+<rect x="1710" y="1040" width="420" height="5" rx="0" fill="#ED7100" stroke="#ED7100" stroke-width="0"/>
+<rect x="1730" y="1064" width="50" height="50" rx="2" fill="#ED7100" stroke="#ED7100" stroke-width="1.5"/>
+<rect x="1743" y="1077" width="24" height="24" rx="1" fill="#ED7100" stroke="white" stroke-width="2"/>
+<polyline points="1748,1072 1748,1077" fill="none" stroke="white" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="1748,1101 1748,1106" fill="none" stroke="white" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="1755,1072 1755,1077" fill="none" stroke="white" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="1755,1101 1755,1106" fill="none" stroke="white" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="1762,1072 1762,1077" fill="none" stroke="white" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="1762,1101 1762,1106" fill="none" stroke="white" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="1794" y="1062" font-family="Segoe UI,Arial,sans-serif" font-size="23" font-weight="650" fill="#17212E" text-anchor="start" dominant-baseline="text-before-edge">E2B sandbox</text>
+<text x="1794" y="1095" font-family="Segoe UI,Arial,sans-serif" font-size="16" font-weight="400" fill="#ED7100" text-anchor="start" dominant-baseline="text-before-edge">Disposable remote Python environment</text>
+<text x="1732" y="1140" font-family="Segoe UI,Arial,sans-serif" font-size="17" font-weight="400" fill="#526170" text-anchor="start" dominant-baseline="text-before-edge">Upload dataset + exact Python script</text>
+<text x="1732" y="1167" font-family="Segoe UI,Arial,sans-serif" font-size="17" font-weight="400" fill="#526170" text-anchor="start" dominant-baseline="text-before-edge">No app keys · outbound internet disabled</text>
+<text x="1732" y="1194" font-family="Segoe UI,Arial,sans-serif" font-size="17" font-weight="400" fill="#526170" text-anchor="start" dominant-baseline="text-before-edge">Validated JSON output → worker</text>
+<text x="1732" y="1221" font-family="Segoe UI,Arial,sans-serif" font-size="17" font-weight="400" fill="#526170" text-anchor="start" dominant-baseline="text-before-edge">Killed after execution; lifetime bounded</text>
+<text x="405" y="488" font-family="Segoe UI,Arial,sans-serif" font-size="17" font-weight="400" fill="#2776A6" text-anchor="middle" dominant-baseline="text-before-edge">HTTP + WebSocket</text>
+<text x="405" y="515" font-family="Segoe UI,Arial,sans-serif" font-size="15" font-weight="400" fill="#526170" text-anchor="middle" dominant-baseline="text-before-edge">REST · NDJSON · polling</text>
+<text x="1435" y="318" font-family="Segoe UI,Arial,sans-serif" font-size="17" font-weight="400" fill="#7850B5" text-anchor="middle" dominant-baseline="text-before-edge">Model requests / tool responses</text>
+<text x="1548" y="530" font-family="Segoe UI,Arial,sans-serif" font-size="17" font-weight="400" fill="#168274" text-anchor="middle" dominant-baseline="text-before-edge">REST + one IEX websocket</text>
+<text x="1345" y="680" font-family="Segoe UI,Arial,sans-serif" font-size="17" font-weight="400" fill="#168274" text-anchor="middle" dominant-baseline="text-before-edge">Public filings / company facts</text>
+<text x="660" y="915" font-family="Segoe UI,Arial,sans-serif" font-size="17" font-weight="400" fill="#BE3A75" text-anchor="start" dominant-baseline="text-before-edge">Publish saved job ID</text>
+<text x="660" y="942" font-family="Segoe UI,Arial,sans-serif" font-size="17" font-weight="400" fill="#BE3A75" text-anchor="start" dominant-baseline="text-before-edge">after SQLite commit</text>
+<text x="972" y="805" font-family="Segoe UI,Arial,sans-serif" font-size="16" font-weight="400" fill="#2776A6" text-anchor="end" dominant-baseline="text-before-edge">Read / persist</text>
+<text x="1200" y="1034" font-family="Segoe UI,Arial,sans-serif" font-size="16" font-weight="400" fill="#2776A6" text-anchor="end" dominant-baseline="text-before-edge">Claims / progress / results</text>
+<text x="1010" y="1129" font-family="Segoe UI,Arial,sans-serif" font-size="17" font-weight="400" fill="#BE3A75" text-anchor="middle" dominant-baseline="text-before-edge">Consume / retry</text>
+<text x="1370" y="894" font-family="Segoe UI,Arial,sans-serif" font-size="16" font-weight="400" fill="#2776A6" text-anchor="start" dominant-baseline="text-before-edge">Internal REST</text>
+<text x="1370" y="920" font-family="Segoe UI,Arial,sans-serif" font-size="16" font-weight="400" fill="#2776A6" text-anchor="start" dominant-baseline="text-before-edge">Fetch observed daily prices</text>
+<text x="1370" y="946" font-family="Segoe UI,Arial,sans-serif" font-size="16" font-weight="400" fill="#2776A6" text-anchor="start" dominant-baseline="text-before-edge">via the existing market API</text>
+<text x="1635" y="1129" font-family="Segoe UI,Arial,sans-serif" font-size="15" font-weight="400" fill="#ED7100" text-anchor="middle" dominant-baseline="text-before-edge">Run / collect</text>
+<text x="724" y="1266" font-family="Segoe UI,Arial,sans-serif" font-size="16" font-weight="400" fill="#BE3A75" text-anchor="start" dominant-baseline="text-before-edge">Every 30s</text>
+<text x="42" y="764" font-family="Segoe UI,Arial,sans-serif" font-size="15" font-weight="650" fill="#17212E" text-anchor="start" dominant-baseline="text-before-edge">READING THE DIAGRAM</text>
+<polyline points="44,820 85,820" fill="none" stroke="#2776A6" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="85,820 74.0,825.0 74.0,815.0" fill="#2776A6"/>
+<text x="99" y="811" font-family="Segoe UI,Arial,sans-serif" font-size="16" font-weight="400" fill="#526170" text-anchor="start" dominant-baseline="text-before-edge">API / persisted data</text>
+<polyline points="44,864 85,864" fill="none" stroke="#7850B5" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="85,864 74.0,869.0 74.0,859.0" fill="#7850B5"/>
+<text x="99" y="855" font-family="Segoe UI,Arial,sans-serif" font-size="16" font-weight="400" fill="#526170" text-anchor="start" dominant-baseline="text-before-edge">AI / MCP requests</text>
+<polyline points="44,908 85,908" fill="none" stroke="#BE3A75" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="9 6"/>
+<polygon points="85,908 74.0,913.0 74.0,903.0" fill="#BE3A75"/>
+<text x="99" y="899" font-family="Segoe UI,Arial,sans-serif" font-size="16" font-weight="400" fill="#526170" text-anchor="start" dominant-baseline="text-before-edge">Asynchronous job flow</text>
+<polyline points="44,952 85,952" fill="none" stroke="#168274" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="85,952 74.0,957.0 74.0,947.0" fill="#168274"/>
+<text x="99" y="943" font-family="Segoe UI,Arial,sans-serif" font-size="16" font-weight="400" fill="#526170" text-anchor="start" dominant-baseline="text-before-edge">Public market research</text>
+<rect x="40" y="1027" width="250" height="300" rx="6" fill="#F8F9FB" stroke="#E4E9F0" stroke-width="1.5"/>
+<text x="59" y="1046" font-family="Segoe UI,Arial,sans-serif" font-size="15" font-weight="650" fill="#17212E" text-anchor="start" dominant-baseline="text-before-edge">TRUST BOUNDARIES</text>
+<text x="59" y="1080" font-family="Segoe UI,Arial,sans-serif" font-size="16" font-weight="400" fill="#526170" text-anchor="start" dominant-baseline="text-before-edge">Only the web app is</text>
+<text x="59" y="1103" font-family="Segoe UI,Arial,sans-serif" font-size="16" font-weight="400" fill="#526170" text-anchor="start" dominant-baseline="text-before-edge">published to loopback.</text>
+<text x="59" y="1126" font-family="Segoe UI,Arial,sans-serif" font-size="16" font-weight="400" fill="#526170" text-anchor="start" dominant-baseline="text-before-edge">Redis has no host port.</text>
+<text x="59" y="1149" font-family="Segoe UI,Arial,sans-serif" font-size="16" font-weight="400" fill="#526170" text-anchor="start" dominant-baseline="text-before-edge"></text>
+<text x="59" y="1172" font-family="Segoe UI,Arial,sans-serif" font-size="16" font-weight="400" fill="#526170" text-anchor="start" dominant-baseline="text-before-edge">Keys stay server-side.</text>
+<text x="59" y="1195" font-family="Segoe UI,Arial,sans-serif" font-size="16" font-weight="400" fill="#526170" text-anchor="start" dominant-baseline="text-before-edge">No trading or local</text>
+<text x="59" y="1218" font-family="Segoe UI,Arial,sans-serif" font-size="16" font-weight="400" fill="#526170" text-anchor="start" dominant-baseline="text-before-edge">execution of AI scripts.</text>
+<text x="59" y="1241" font-family="Segoe UI,Arial,sans-serif" font-size="16" font-weight="400" fill="#526170" text-anchor="start" dominant-baseline="text-before-edge"></text>
+<text x="59" y="1264" font-family="Segoe UI,Arial,sans-serif" font-size="16" font-weight="400" fill="#526170" text-anchor="start" dominant-baseline="text-before-edge">SQLite owns durable</text>
+<text x="59" y="1287" font-family="Segoe UI,Arial,sans-serif" font-size="16" font-weight="400" fill="#526170" text-anchor="start" dominant-baseline="text-before-edge">job state and results.</text>
+<polyline points="44,1470 2130,1470" fill="none" stroke="#D8DEE5" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="44" y="1494" font-family="Segoe UI,Arial,sans-serif" font-size="15" font-weight="650" fill="#ED7100" text-anchor="start" dominant-baseline="text-before-edge">01  LIVE MARKET</text>
+<text x="44" y="1524" font-family="Segoe UI,Arial,sans-serif" font-size="19" font-weight="400" fill="#17212E" text-anchor="start" dominant-baseline="text-before-edge">Alpaca IEX ↔ app ↔ browser</text>
+<text x="650" y="1494" font-family="Segoe UI,Arial,sans-serif" font-size="15" font-weight="650" fill="#7850B5" text-anchor="start" dominant-baseline="text-before-edge">02  CONVERSATIONAL RESEARCH</text>
+<text x="650" y="1524" font-family="Segoe UI,Arial,sans-serif" font-size="19" font-weight="400" fill="#17212E" text-anchor="start" dominant-baseline="text-before-edge">Question → Gemini ↔ MCP → sourced answer</text>
+<text x="1370" y="1494" font-family="Segoe UI,Arial,sans-serif" font-size="15" font-weight="650" fill="#BE3A75" text-anchor="start" dominant-baseline="text-before-edge">03  BACKGROUND ANALYSIS</text>
+<text x="1370" y="1524" font-family="Segoe UI,Arial,sans-serif" font-size="19" font-weight="400" fill="#17212E" text-anchor="start" dominant-baseline="text-before-edge">Saved job → Redis → worker → E2B → SQLite</text>
+</svg>
