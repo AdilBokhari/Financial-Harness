@@ -41,6 +41,21 @@ async def get_conversation(request: Request, key: str):
     return conversation(request, key)
 
 
+@router.delete("/conversations/{key}")
+async def delete_conversation(request: Request, key: str):
+    conversation(request, key)
+    # Finish cancellation before deleting, so a late completion cannot recreate messages.
+    task = request.app.state.turn_tasks.get(key)
+    if task and not task.done():
+        task.cancel()
+        with contextlib.suppress(asyncio.CancelledError):
+            await task
+    if key in request.app.state.harness.active:
+        raise MarketError("Research is still stopping. Retry deletion in a moment.", 409)
+    request.app.state.store.delete_conversation(key)
+    return {"deleted": key}
+
+
 class Prompt(BaseModel):
     text: str = Field(min_length=1, max_length=3000)
     symbol: str | None = Field(default=None, max_length=15)

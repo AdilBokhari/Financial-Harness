@@ -13,7 +13,7 @@ DEFAULT_WATCHLIST = ["AAPL", "MSFT", "NVDA", "AMZN", "GOOGL", "QQQ"]
 class Store:
     def __init__(self, directory: Path):
         directory.mkdir(parents=True, exist_ok=True)
-        self.db = sqlite3.connect(directory / "market.db", check_same_thread=False)
+        self.db = sqlite3.connect(directory / "market.db", check_same_thread=False, timeout=15)
         self.db.execute("PRAGMA journal_mode=WAL")
         self.db.execute("CREATE TABLE IF NOT EXISTS cache (key TEXT PRIMARY KEY, value TEXT, saved REAL)")
         self.db.execute("CREATE TABLE IF NOT EXISTS settings (key TEXT PRIMARY KEY, value TEXT)")
@@ -74,6 +74,11 @@ class Store:
         self.db.execute("INSERT INTO conversations VALUES (?, ?, ?, ?)", (key, "New research", now, now))
         self.db.commit()
         return {"id": key, "title": "New research", "created": now, "updated": now, "messages": []}
+
+    def delete_conversation(self, key: str):
+        with self.db:
+            self.db.execute("DELETE FROM messages WHERE conversation=?", (key,))
+            self.db.execute("DELETE FROM conversations WHERE id=?", (key,))
 
     def save_message(self, conversation: str, role: str, payload: dict) -> dict:
         now = datetime.now(UTC).isoformat()

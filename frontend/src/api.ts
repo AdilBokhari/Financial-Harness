@@ -14,7 +14,7 @@ export async function api<T>(path: string, init?: RequestInit): Promise<T> {
   return response.json() as Promise<T>;
 }
 
-export function usePoll<T>(path: string | null, interval = 30000) {
+export function usePoll<T>(path: string | null, interval: number | null = 30000) {
   const [result, setResult] = useState<{ path: string; value: T } | null>(null);
   const [failure, setFailure] = useState<{ path: string; message: string } | null>(null);
   const [revision, setRevision] = useState(0);
@@ -38,7 +38,7 @@ export function usePoll<T>(path: string | null, interval = 30000) {
       } finally {
         if (!cancelled) {
           setLoading(false);
-          timer = setTimeout(load, interval);
+          if (interval !== null) timer = setTimeout(load, interval);
         }
       }
     };

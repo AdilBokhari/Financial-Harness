@@ -16,11 +16,12 @@ async def main():
         response = await client.get("/api/assistant/status")
         response.raise_for_status()
         status = response.json()
-        assert status["permissions"] == "read-only" and status["configured"] and status["sec_configured"]
+        assert status["configured"] and status["sec_configured"]
         print("PASS assistant configuration:", status["model"])
         async with Client(args.url + "/mcp/") as mcp:
             tools = (await mcp.list_tools()).tools
-            assert len(tools) == 5 and all(t.annotations.read_only_hint for t in tools)
+            assert len(tools) == 7 and all(not t.annotations.destructive_hint for t in tools)
+            assert all(t.annotations.read_only_hint == (t.name != 'start_analysis') for t in tools)
             result = await mcp.call_tool("stock_quote", {"symbol": "AAPL"})
             assert not result.is_error and result.structured_content["kind"] == "quote"
             print("PASS MCP HTTP discovery and real IEX quote execution")

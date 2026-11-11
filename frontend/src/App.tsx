@@ -2,13 +2,14 @@ import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react'
 import {
   Activity, ArrowDownRight, ArrowUpRight, ArrowUpRight as OpenIcon, CandlestickChart,
   Check, ChevronDown, Clock3, Download, Globe2, Info, LayoutDashboard, LineChart,
-  ListFilter, LoaderCircle, Plus, Radio, RefreshCw, Search, Sparkles, Star, Table2, X,
+  ListFilter, LoaderCircle, Plus, Radio, RefreshCw, Search, Sparkles, Star, Table2, X, FlaskConical,
 } from 'lucide-react';
 import { api, usePoll, useStream } from './api';
 import { MarketChart } from './MarketChart';
 import type { Asset, Clock, History, MarketEvent, Snapshot, StreamStatus, Watchlist } from './types';
 
 const AssistantWorkspace = lazy(() => import('./AssistantWorkspace'));
+const AnalysisWorkspace = lazy(() => import('./AnalysisWorkspace'));
 
 const cash = (n?: number | null) => n == null ? '—' : n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const number = (n?: number | null) => n == null ? '—' : Intl.NumberFormat('en-US', { notation: 'compact', maximumFractionDigits: 2 }).format(n);
@@ -61,7 +62,23 @@ function SearchDialog({ open, close, select, watchlist }: {
 }
 
 export default function App() {
-  const [view, setView] = useState<'market' | 'research'>('market');
+  const [view, setView] = useState<'market' | 'research' | 'analysis'>('market');
+  const [analysisId, setAnalysisId] = useState<string | null>(null);
+  const navigateView = (next: 'market' | 'research' | 'analysis') => {
+    if (next !== 'analysis' && location.hash.startsWith('#analysis/')) {
+      window.history.replaceState(null, '', location.pathname + location.search);
+      setAnalysisId(null);
+    }
+    setView(next);
+  };
+  useEffect(() => {
+    const navigate = () => {
+      const match = /^#analysis\/([a-f0-9]{32})$/.exec(location.hash);
+      if (match) { setAnalysisId(match[1]); setView('analysis'); }
+    };
+    navigate(); window.addEventListener('hashchange', navigate);
+    return () => window.removeEventListener('hashchange', navigate);
+  }, []);
   const [symbol, setSymbol] = useState(() => {
     try { return localStorage.getItem('meridian-symbol') || 'AAPL'; } catch { return 'AAPL'; }
   });
@@ -178,8 +195,9 @@ export default function App() {
     <div className="workspace">
       <aside className="sidebar">
         <div className="sidebar-heading">WORKSPACE</div>
-        <button className={`nav-item ${view === 'market' ? 'active' : ''}`} onClick={() => setView('market')}><LayoutDashboard size={17} /><span>Market desk</span>{view === 'market' && <span className="nav-dot" />}</button>
-        <button className={`nav-item ${view === 'research' ? 'active' : ''}`} onClick={() => setView('research')}><Sparkles size={17} /><span>Research assistant</span>{view === 'research' && <span className="nav-dot" />}</button>
+        <button className={`nav-item ${view === 'market' ? 'active' : ''}`} onClick={() => navigateView('market')}><LayoutDashboard size={17} /><span>Market desk</span>{view === 'market' && <span className="nav-dot" />}</button>
+        <button className={`nav-item ${view === 'research' ? 'active' : ''}`} onClick={() => navigateView('research')}><Sparkles size={17} /><span>Research assistant</span>{view === 'research' && <span className="nav-dot" />}</button>
+        <button className={`nav-item ${view === 'analysis' ? 'active' : ''}`} onClick={() => navigateView('analysis')}><FlaskConical size={17} /><span>Analysis lab</span>{view === 'analysis' && <span className="nav-dot" />}</button>
         <div className="watchlist-heading"><span>YOUR WATCHLIST <b>{watch.data?.symbols.length ?? '—'}</b></span><button className="icon-button" onClick={() => setSearchOpen(true)} aria-label="Find a Nasdaq symbol"><Plus size={17} /></button></div>
         <div className="watchlist-columns"><span>Symbol / company</span><span>Price / change</span></div>
         <div className="watchlist" aria-label="Saved Nasdaq watchlist">
@@ -204,7 +222,7 @@ export default function App() {
       </aside>
 
       <main>
-        {view === 'research' ? <Suspense fallback={<div className="research-loading"><LoaderCircle size={23} className="spin" />Opening research workspace…</div>}><AssistantWorkspace symbol={symbol} /></Suspense> : <>
+        {view === 'analysis' ? <Suspense fallback={<div className="research-loading"><LoaderCircle size={23} className="spin" />Opening analysis lab…</div>}><AnalysisWorkspace symbol={symbol} requestedId={analysisId} /></Suspense> : view === 'research' ? <Suspense fallback={<div className="research-loading"><LoaderCircle size={23} className="spin" />Opening research workspace…</div>}><AssistantWorkspace symbol={symbol} /></Suspense> : <>
         <div className="page-heading"><div><div className="eyebrow">THE BIG PICTURE, IN FOCUS</div><h1>Market desk<span>.</span></h1><p>A clearer view of the companies you follow.</p></div>
           <div className="page-heading-right"><div className={`market-badge ${marketOpen ? 'is-open' : ''}`}><span className="status-dot" />{clock.data && now - Date.parse(clock.data.timestamp) < 90000 ? (marketOpen ? 'Market open' : 'Market closed') : 'Market status unavailable'}</div>
             <span className="market-clock"><Clock3 size={12} />{new Date(now).toLocaleTimeString('en-US', { timeZone: 'America/New_York', hour: '2-digit', minute: '2-digit', hour12: false })} New York</span></div>

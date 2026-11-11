@@ -14,7 +14,7 @@ export type ComparisonData = {
   rows: { symbol: string; name: string; price?: number; aligned_return_percent?: number; revenue?: number; revenue_growth_percent?: number; net_margin_percent?: number; annual_pe?: number; fiscal_end?: string }[];
   series: { symbol: string; points: { time: number; value: number }[] }[];
 };
-export type Evidence = { kind: 'financials' | 'technical' | 'comparison' | 'quote' | 'search'; title: string; data: Record<string, unknown>; sources: Source[]; assumptions: string[]; warnings: string[] };
+export type Evidence = { kind: 'financials' | 'technical' | 'comparison' | 'quote' | 'search' | 'job'; title: string; data: Record<string, unknown>; sources: Source[]; assumptions: string[]; warnings: string[] };
 export type Trace = { name: string; arguments: Record<string, unknown>; status: 'running' | 'complete' | 'error'; error?: string; title?: string };
 export type Answer = { summary: string; source_ids: string[]; assumptions: string[]; limitations: string[] };
 export type Message = {

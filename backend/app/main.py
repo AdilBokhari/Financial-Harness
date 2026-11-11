@@ -18,11 +18,13 @@ from .research import Research
 from .harness import Harness
 from .mcp_server import make_mcp
 from .assistant_api import router as assistant_router
+from .jobs import JobService
+from .jobs_api import router as jobs_router
 
 
 def create_app(settings: Settings | None = None, transport=None, harness_provider=None, mcp_client_factory=None) -> FastAPI:
     settings = settings or Settings()
-    server = make_mcp(lambda: app.state.research)
+    server = make_mcp(lambda: app.state.research, lambda: app.state.jobs)
     mcp_app = server.streamable_http_app(streamable_http_path="/", json_response=True, stateless_http=True)
 
     @asynccontextmanager
@@ -33,6 +35,7 @@ def create_app(settings: Settings | None = None, transport=None, harness_provide
             app.state.market = Market(settings, store, client)
             app.state.hub = StreamHub(app.state.market, store)
             app.state.research = Research(app.state.market, SEC(settings, store, client))
+            app.state.jobs = JobService(settings, store, app.state.market)
             app.state.harness = Harness(settings, store, client_factory=mcp_client_factory, provider=harness_provider)
             app.state.mcp = server
             app.state.research_tasks = set()
@@ -52,8 +55,9 @@ def create_app(settings: Settings | None = None, transport=None, harness_provide
                     await app.state.hub.stop()
         store.close()
 
-    app = FastAPI(title="Meridian Nasdaq Research", version="0.2.0", lifespan=lifespan)
+    app = FastAPI(title="Meridian Nasdaq Research", version="0.3.0", lifespan=lifespan)
     app.include_router(assistant_router)
+    app.include_router(jobs_router)
     app.mount("/mcp", mcp_app)
 
     @app.exception_handler(MarketError)
@@ -75,7 +79,7 @@ def create_app(settings: Settings | None = None, transport=None, harness_provide
 
     @app.get("/api/health")
     async def health():
-        return {"ok": True, "configured": settings.configured, "feed": "iex", "version": "0.2.0"}
+        return {"ok": True, "configured": settings.configured, "feed": "iex", "version": "0.3.0"}
 
     @app.get("/api/status")
     async def status(request: Request):

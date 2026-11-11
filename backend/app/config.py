@@ -24,6 +24,10 @@ class Settings(BaseSettings):
     mcp_server_url: str = "http://127.0.0.1:3000/mcp/"
     ai_max_tool_calls: int = Field(default=8, ge=1, le=12)
     ai_turn_timeout: int = Field(default=150, ge=30, le=240)
+    e2b_api_key: SecretStr = SecretStr("")
+    redis_url: str = "redis://127.0.0.1:6379/0"
+    internal_api_url: str = "http://127.0.0.1:3000"
+    sandbox_timeout: int = Field(default=180, ge=60, le=300)
 
     @field_validator("mcp_server_url")
     @classmethod

@@ -17,7 +17,7 @@ export const valueOf = (row: FiscalRow | undefined, key: string): number | null 
   return typeof value === 'number' ? value : value?.value ?? null;
 };
 
-function EvidenceChart({ series, percent = false }: { series: { symbol: string; points: { time: number; value: number }[] }[]; percent?: boolean }) {
+export function EvidenceChart({ series, percent = false, valueKind = 'usd' }: { series: { symbol: string; points: { time: number; value: number }[] }[]; percent?: boolean; valueKind?: string }) {
   const el = useRef<HTMLDivElement>(null);
   useEffect(() => {
     if (!el.current || !series.some(s => s.points.length)) return;
@@ -25,7 +25,7 @@ function EvidenceChart({ series, percent = false }: { series: { symbol: string; 
       autoSize: true, layout: { background: { type: ColorType.Solid, color: '#171e17' }, textColor: '#93a489', fontFamily: 'DM Sans, Segoe UI, sans-serif', fontSize: 10, attributionLogo: true },
       grid: { horzLines: { color: '#2a3427' }, vertLines: { visible: false } },
       timeScale: { borderVisible: false, rightOffset: 2 }, rightPriceScale: { borderVisible: false },
-      localization: { priceFormatter: (value: number) => percent ? `${value.toFixed(1)}%` : formatNumber(value, 'usd') },
+      localization: { priceFormatter: (value: number) => percent ? `${value.toFixed(1)}%` : formatNumber(value, valueKind) },
     });
     series.forEach((item, index) => {
       const line = chart.addSeries(LineSeries, { color: palette[index % palette.length], lineWidth: 2,
@@ -35,8 +35,8 @@ function EvidenceChart({ series, percent = false }: { series: { symbol: string; 
     });
     chart.timeScale().fitContent();
     return () => chart.remove();
-  }, [series, percent]);
-  return <div className="evidence-chart" ref={el} aria-label={percent ? 'Interactive aligned stock price return chart' : 'Interactive annual financial performance chart'} />;
+  }, [series, percent, valueKind]);
+  return <div className="evidence-chart" ref={el} aria-label={percent ? 'Interactive aligned stock price return chart' : 'Interactive evidence line chart'} />;
 }
 
 export function Sources({ sources }: { sources: Source[] }) {
@@ -97,11 +97,12 @@ function Comparison({ data }: { data: ComparisonData }) {
 }
 
 export function EvidenceCard({ artifact, compact = false }: { artifact: Evidence; compact?: boolean }) {
-  const [expanded, setExpanded] = useState(!compact || artifact.kind === 'comparison');
+  const [expanded, setExpanded] = useState(!compact || artifact.kind === 'comparison' || artifact.kind === 'job');
   const technical = artifact.kind === 'technical' ? artifact.data as unknown as TechnicalData : null;
   return <section className={`evidence-card evidence-${artifact.kind}`}>
     <button className="evidence-heading" onClick={() => setExpanded(v => !v)} aria-expanded={expanded}><span>{artifact.kind === 'financials' ? <FileText size={16} /> : artifact.kind === 'comparison' ? <BarChart3 size={16} /> : <Activity size={16} />}<b>{artifact.title}</b></span><span>{expanded ? 'Collapse' : 'View evidence'}</span></button>
     {expanded && <div className="evidence-body">
+      {artifact.kind === 'job' && <div className="job-evidence"><p>{String(artifact.data.summary ?? `Background analysis ${artifact.data.status ?? 'queued'}. Results are saved in Analysis lab.`)}</p><a className="analysis-open-link" href={`#analysis/${encodeURIComponent(String(artifact.data.id))}`}>Open analysis & results <ArrowUpRight size={14} /></a></div>}
       {artifact.kind === 'financials' && <Financials data={artifact.data as unknown as FinancialData} sources={artifact.sources} />}
       {artifact.kind === 'comparison' && <Comparison data={artifact.data as unknown as ComparisonData} />}
       {technical && <><div className="technical-mini-metrics"><span>Price return <b>{formatNumber(technical.summary.price_return_percent, 'percent')}</b></span><span>RSI 14 <b>{formatNumber(technical.summary.rsi14)}</b></span><span>MACD histogram <b>{technical.summary.macd_histogram?.toFixed(3) ?? '—'}</b></span></div>{technical.history.bars.length ? <MarketChart history={technical.history} mode="candles" sma20 sma50={false} ema20={false} oscillator="rsi" /> : <p>No observed bars in this period.</p>}</>}

@@ -1,12 +1,12 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { ArrowUp, BookOpen, Check, ChevronDown, CircleStop, FileText, History, Info, LoaderCircle, MessageSquare, Plus, RefreshCw, Sparkles } from 'lucide-react';
+import { ArrowUp, BookOpen, Check, ChevronDown, CircleStop, FileText, History, Info, LoaderCircle, MessageSquare, Plus, RefreshCw, Sparkles, Trash2 } from 'lucide-react';
 import Markdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import { api, usePoll } from './api';
 import { EvidenceCard, Sources } from './EvidenceCard';
 import type { AssistantStatus, Conversation, Evidence, Message, Trace } from './researchTypes';
 
-const titleOf = (name: string) => ({ search_nasdaq: 'Searching Nasdaq', stock_quote: 'Reading IEX snapshot', technical_analysis: 'Calculating technicals', company_financials: 'Reading SEC financials', compare_stocks: 'Comparing companies' })[name] ?? name;
+const titleOf = (name: string) => ({ search_nasdaq: 'Searching Nasdaq', stock_quote: 'Reading IEX snapshot', technical_analysis: 'Calculating technicals', company_financials: 'Reading SEC financials', compare_stocks: 'Comparing companies', start_analysis: 'Queuing isolated analysis', analysis_result: 'Reading saved analysis' })[name] ?? name;
 
 function AnswerText({ message }: { message: Message }) {
   const sources = message.sources ?? [];
@@ -23,7 +23,7 @@ function AnswerText({ message }: { message: Message }) {
 }
 
 function ToolTrace({ traces, expanded = false }: { traces: Trace[]; expanded?: boolean }) {
-  return traces.length ? <details className="tool-traces" open={expanded || undefined}><summary><History size={12} />{traces.length} read-only tool call{traces.length > 1 ? 's' : ''}</summary>{traces.map((trace, i) => <div key={`${trace.name}-${i}`} className={`trace-row ${trace.status}`}>
+  return traces.length ? <details className="tool-traces" open={expanded || undefined}><summary><History size={12} />{traces.length} permitted tool call{traces.length > 1 ? 's' : ''}</summary>{traces.map((trace, i) => <div key={`${trace.name}-${i}`} className={`trace-row ${trace.status}`}>
     {trace.status === 'running' ? <LoaderCircle size={12} className="spin" /> : trace.status === 'complete' ? <Check size={12} /> : <Info size={12} />}<span>{titleOf(trace.name)}<small>{trace.error ?? JSON.stringify(trace.arguments)}</small></span><b>{trace.status}</b>
   </div>)}</details> : null;
 }
@@ -68,6 +68,8 @@ export default function AssistantWorkspace({ symbol }: { symbol: string }) {
   const [traces, setTraces] = useState<Trace[]>([]);
   const [artifacts, setArtifacts] = useState<Evidence[]>([]);
   const [historyOpen, setHistoryOpen] = useState(false);
+  const [deleteTarget, setDeleteTarget] = useState<string | null>(null);
+  const [deleting, setDeleting] = useState(false);
   const busyRef = useRef(false);
   const controller = useRef<AbortController | null>(null);
   const messagesEl = useRef<HTMLDivElement>(null);
@@ -91,10 +93,10 @@ export default function AssistantWorkspace({ symbol }: { symbol: string }) {
     if (messagesEl.current) messagesEl.current.scrollTop = messagesEl.current.scrollHeight;
   }, [messages.length, active]);
 
-  const newChat = () => { if (busyRef.current) return; setActive(null); setMessages([]); setError(null); setTraces([]); setArtifacts([]); setHistoryOpen(false); setTab('assistant'); };
+  const newChat = () => { if (busyRef.current) return; setActive(null); setMessages([]); setError(null); setTraces([]); setArtifacts([]); setHistoryOpen(false); setDeleteTarget(null); setTab('assistant'); };
   const send = useCallback(async (question?: string) => {
     const text = (question ?? draft).trim();
-    if (!text || busyRef.current || loading) return;
+    if (!text || busyRef.current || loading || deleting) return;
     busyRef.current = true; setBusy(true); setError(null); setDraft(''); setTraces([]); setArtifacts([]); setProgress('Starting research…');
     const abort = new AbortController(); controller.current = abort;
     let key = active;
@@ -143,27 +145,38 @@ export default function AssistantWorkspace({ symbol }: { symbol: string }) {
     } finally {
       busyRef.current = false; setBusy(false); controller.current = null; setProgress('');
     }
-  }, [draft, active, symbol, loading, list.reload]);
+  }, [draft, active, symbol, loading, deleting, list.reload]);
 
   const stop = async () => {
     if (!active) return;
     try { await api(`/conversations/${active}/cancel`, { method: 'POST' }); }
     catch (e) { setError(e instanceof Error ? e.message : 'Could not stop research.'); }
   };
+  const deleteThread = async (key: string) => {
+    if (busyRef.current || deleting) return;
+    setDeleting(true); setError(null);
+    try {
+      await api(`/conversations/${key}`, { method: 'DELETE' });
+      if (active === key) newChat();
+      setDeleteTarget(null); list.reload();
+    } catch (e) { setError(e instanceof Error ? e.message : 'Could not delete research.'); }
+    finally { setDeleting(false); }
+  };
   const suggestions = [
     { title: 'Understand a company', text: `Summarize ${symbol}'s latest reported financial performance and annual valuation.` },
     { title: 'Compare growth & momentum', text: 'Compare AAPL and MSFT on annual revenue growth and 3-month price momentum.' },
     { title: 'Read the technicals', text: `Explain ${symbol}'s RSI, moving averages and MACD over the last month.` },
+    { title: 'Run a Python analysis', text: `Run a historical risk analysis for ${symbol} and ${symbol === 'MSFT' ? 'AAPL' : 'MSFT'} with an equal-weight $10,000 portfolio.` },
   ];
   return <div className="research-workspace">
-    <div className="research-page-heading"><div><div className="eyebrow">EVIDENCE BEFORE ANSWERS</div><h1>Research assistant<span>.</span></h1><p>Company filings, market context and calculations, in one conversation.</p></div><span className="read-only-badge"><span className="status-dot on" />READ-ONLY TOOLS</span></div>
+    <div className="research-page-heading"><div><div className="eyebrow">EVIDENCE BEFORE ANSWERS</div><h1>Research assistant<span>.</span></h1><p>Company filings, market context and calculations, in one conversation.</p></div><span className="read-only-badge"><span className="status-dot on" />RESEARCH + PYTHON</span></div>
     <div className="research-top-tabs"><button className={tab === 'assistant' ? 'active' : ''} onClick={() => setTab('assistant')}><Sparkles size={15} />Assistant</button><button className={tab === 'company' ? 'active' : ''} onClick={() => setTab('company')}><BookOpen size={15} />Company research</button><span>Dashboard context <b>{symbol}</b></span></div>
     {tab === 'company' ? <CompanyResearch symbol={symbol} /> : <div className="assistant-layout">
       <aside className={`conversation-sidebar ${historyOpen ? 'is-open' : ''}`}><button className="new-conversation" onClick={newChat} disabled={busy}><Plus size={15} />New research</button><div className="conversation-label">SAVED ON THIS MACHINE</div>
         {list.error && <p className="conversation-list-error">{list.error}<button className="text-button" onClick={list.reload}>Retry</button></p>}
         {!list.data?.conversations.length && <p className="no-conversations">Your conversations will appear here.</p>}
-        {list.data?.conversations.map(c => <button disabled={busy} className={`conversation-item ${active === c.id ? 'active' : ''}`} key={c.id} onClick={() => { setActive(c.id); setError(null); setHistoryOpen(false); }}><MessageSquare size={13} /><span>{c.title}<small>{new Date(c.updated).toLocaleDateString([], { month: 'short', day: 'numeric' })}</small></span></button>)}
-        <div className="harness-policy"><FileText size={16} /><b>Research you can inspect</b><p>Five permitted MCP tools. Explicit dates and sources. No trading or code execution.</p><span>{status.data?.model ?? 'Gemini'}<br />Up to {status.data?.max_tool_calls ?? 8} calls per question</span></div>
+        {list.data?.conversations.map(c => <div className="conversation-row" key={c.id}><button disabled={busy || deleting} className={`conversation-item ${active === c.id ? 'active' : ''}`} onClick={() => { setActive(c.id); setError(null); setHistoryOpen(false); }}><MessageSquare size={13} /><span>{c.title}<small>{new Date(c.updated).toLocaleDateString([], { month: 'short', day: 'numeric' })}</small></span></button><button className="delete-thread icon-button" disabled={busy || deleting} aria-label={`Delete research thread: ${c.title}`} onClick={() => setDeleteTarget(c.id)}><Trash2 size={13} /></button>{deleteTarget === c.id && <div className="delete-thread-confirm" role="group" aria-label="Confirm thread deletion"><p>Delete this thread and all its messages? Saved analyses remain in Analysis lab.</p><button disabled={deleting} onClick={() => void deleteThread(c.id)}>{deleting ? 'Deleting…' : 'Delete thread'}</button><button disabled={deleting} onClick={() => setDeleteTarget(null)}>Keep thread</button></div>}</div>)}
+        <div className="harness-policy"><FileText size={16} /><b>Research you can inspect</b><p>Seven permitted MCP tools. Dated sources and isolated Python analysis. No trading.</p><span>{status.data?.model ?? 'Gemini'}<br />Up to {status.data?.max_tool_calls ?? 8} calls per question</span></div>
       </aside>
       <section className="chat-panel" aria-label="Research conversation">
         <div className="chat-heading"><button className="conversation-mobile-toggle" onClick={() => setHistoryOpen(v => !v)}><History size={14} />History<ChevronDown size={12} /></button><span><Sparkles size={14} />Meridian research</span><b>{status.data?.configured ? 'Gemini configured' : 'Gemini key required'}</b></div>

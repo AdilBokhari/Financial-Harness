@@ -1,14 +1,14 @@
 # Meridian · Nasdaq Market Desk
 
-A local research demo for **Nasdaq-listed stocks and ETFs**, using actual Alpaca IEX observations, SEC filings and Gemini. Part 1 provides the market desk; Part 2 adds the research assistant and MCP tools. No mock prices, order execution, cloud deployment or external database is involved.
+A local research app for **Nasdaq-listed stocks and ETFs**, using actual Alpaca IEX observations, SEC filings, Gemini and isolated E2B Python execution. All three parts are implemented: the market desk, conversational research and saved background analyses. Docker runs the local services; Gemini and E2B remain external cloud APIs. No order execution is implemented.
 
-**Part 2 usage, configuration, tools, financial semantics and verification: [docs/part2.md](docs/part2.md).**
+**Complete usage, technology explanations, MCP/sandbox details, job processing, configuration and limitations: [docs/TECHNOLOGY.md](docs/TECHNOLOGY.md).** Earlier financial-research details: [docs/part2.md](docs/part2.md).
 
 ## Run with Docker
 
 Requirements: Docker Desktop with the Linux engine running and an internet connection.
 
-The local `.env` has been created with the supplied credentials. For a fresh checkout, copy `.env.example` to `.env` and fill in the Alpaca key and secret. Never commit `.env`.
+The local `.env` retains the supplied credentials and includes background-analysis settings. For a fresh checkout, copy `.env.example` to `.env` and fill in Alpaca, Gemini, SEC contact and E2B settings. Never commit `.env`.
 
 ```powershell
 docker compose up --build -d --wait
@@ -23,16 +23,20 @@ $env:Path = "$env:LOCALAPPDATA\Programs\DockerDesktop\resources\bin;" + $env:Pat
 ```
 
 ```powershell
-docker compose logs -f app
+docker compose logs -f app worker scheduler
 docker compose stop
 docker compose start
 ```
 
-The named `market-data` volume preserves watchlists and cached observations through restarts and rebuilds. `docker compose down` also preserves it; `down -v` permanently deletes this demo's saved data.
+The named `market-data` volume preserves watchlists, conversations, cached observations and analysis results through restarts/rebuilds. `queue-data` preserves Redis's job queue. `docker compose down` preserves both; `down -v` permanently deletes saved data.
 
-The app binds to loopback only, runs as a non-root container user, and uses a read-only container filesystem with a writable database volume. Alpaca, Gemini and SEC settings are passed to the backend; credentials never enter browser code. E2B remains unused until Part 3.
+The app binds to loopback only, runs as a non-root container user, and uses a read-only container filesystem with a writable database volume. Credentials stay server-side. Redis has no published host port. Celery executes analysis jobs in disposable E2B sandboxes without app credentials or outbound internet access.
 
 ## What works
+
+- **Research assistant:** saved conversations, follow-ups, sourced SEC financials/earnings/valuation, company comparisons, progress/tool traces, cancellation and thread deletion with confirmation.
+- **Analysis lab:** historical risk, 500-path bootstrap projections, user-defined growth/shock scenarios and custom Python, with interactive result charts/tables, saved inputs/scripts/data, logs, downloads, progress, cancellation and retries.
+- **AI-requested calculations:** Gemini calls seven actual MCP tools, including background job submission and reading completed results. Research cards open the saved analysis directly.
 
 - Search the active Nasdaq directory supplied by Alpaca, by ticker or company name. Backend validation rejects other listing exchanges on search, stock, snapshot, watchlist and stream endpoints.
 - Persist a shared local watchlist; add a listing with **Watch**, remove with the star or the watchlist row's × control. Browse with **Find a symbol** or **Ctrl/Cmd K**.
@@ -79,7 +83,7 @@ uv run --frozen uvicorn backend.app.main:app --host 127.0.0.1 --port 3000 --work
 
 For frontend development, start the backend on port 8000 and run `npm.cmd run dev` from `frontend` in another terminal. Vite proxies `/api` HTTP and websocket requests to the backend. No credentials belong in `VITE_*` variables or browser code.
 
-Use **one backend worker/process**. Multiple processes duplicate upstream stream connections and are intentionally outside this local demo's scope. The watchlist is shared locally, without per-user authentication.
+Use **one web process**. Multiple web processes duplicate upstream stream connections. Run the complete Compose stack for Celery/Redis; its prefork analysis worker is supported on Linux containers, not native Windows. The app is a shared single-user local workspace without authentication.
 
 ## Verification
 
@@ -90,6 +94,9 @@ npm.cmd run build
 cd ..
 # With the app already running: read-only real-provider acceptance checks
 uv run --frozen python scripts/smoke.py http://127.0.0.1:3000
+uv run --frozen python scripts/smoke_part2.py
+# Uses E2B credits and Gemini quota:
+uv run --frozen python -m scripts.smoke_part3 --all-presets --with-chat
 ```
 
 Tests cover Nasdaq restrictions, observed/missing snapshots, indicator reference values, warm-up alignment, history pagination/cache, regular-session filtering, persisted watchlists, origin checks, websocket fanout and symbol limits. The live smoke script checks all chart ranges and upstream authentication/subscription; incoming trade events depend on market activity.
@@ -105,16 +112,27 @@ backend/app/
   market.py       Alpaca REST, Nasdaq validation, pagination and caching
   stream.py       One upstream websocket, subscription union and reconnection
   indicators.py   Pure Python technical calculations
-  storage.py      SQLite watchlist and cache
-frontend/src/     React + TypeScript dashboard and Lightweight Charts
+  storage.py      SQLite watchlist, cache and conversations
+  harness.py      Gemini orchestration and validated tool calling
+  mcp_server.py   Seven actual MCP tools via Streamable HTTP
+  sec.py          SEC facts/filings and reporting-period alignment
+  research.py     Sourced company, technical and comparison evidence
+  jobs.py         Persistent job state, attempt tokens and outbox
+  jobs_api.py     Analysis API, cancellation, retries and exports
+  worker.py       Celery worker, retries and periodic recovery
+  analysis_runner.py  E2B sandbox execution and output validation
+  analysis_code.py    Reviewed Python analysis presets
+frontend/src/     React + TypeScript market/research/analysis UI
 tests/           Isolated provider-mocked backend checks
 scripts/         Local startup and real-provider smoke checks
 Dockerfile       Node build stage + uv/Python runtime
-compose.yaml     Local app and persistent volume
+compose.yaml     Local app, Redis, Celery worker/beat and persistent volumes
 ```
 
-SQLite lives at `data/market.db` outside Docker and `/app/data/market.db` inside Docker. Local host and container use separate data stores. The API keys authenticate only with Alpaca; this app never places orders. TradingView attribution is retained for Lightweight Charts.
+SQLite lives at `data/market.db` outside Docker and `/app/data/market.db` inside Docker. Host and container use separate data stores. TradingView attribution is retained for Lightweight Charts.
 
-## Deferred
+## Scope and cost
 
-Part 2's Gemini conversation, MCP research tools and SEC fundamentals are implemented; see [docs/part2.md](docs/part2.md). Python sandbox execution, Celery/Redis workers, projections and saved long-running analyses belong to Part 3. Jira/boards, CI/CD, cloud deployment, presentation and architecture diagram remain outside this implementation.
+E2B's [Hobby plan](https://e2b.dev/pricing) offers a one-time usage credit; sandbox compute is not unlimited recurring free usage. Gemini is subject to project/model quotas and billing settings. No paid-model fallback is attempted. Analysis is hypothetical, with assumptions attached; custom Python output is explicitly marked unverified. This is a local demo, not an authenticated public service.
+
+Jira/boards, CI/CD, deployment, presentation and architecture diagram remain outside this implementation. The `Final` work remains local and is not pushed.

@@ -1,6 +1,6 @@
 # Part 2 · AI harness and company research
 
-This implementation lives on the **local `AI-harness` branch**, based on `Frontend`. Git cannot use a space in a branch name. No push is part of this work.
+This document records the original Part 2 milestone on `AI-harness`, based on `Frontend`. Part 3 is now implemented on the local `Final` branch. For the current seven-tool MCP interface, E2B execution, Celery/Redis jobs, thread deletion and complete setup, see [TECHNOLOGY.md](TECHNOLOGY.md). The sections below describe Part 2 behavior before that extension.
 
 ## Use the product
 

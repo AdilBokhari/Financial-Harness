@@ -103,7 +103,8 @@ async def test_mcp_sdk_lists_real_schemas_and_executes_read_only_tools():
     async with Client(server) as client:
         tools = (await client.list_tools()).tools
         assert {t.name for t in tools} == TOOL_NAMES
-        assert all(t.annotations.read_only_hint and not t.annotations.destructive_hint for t in tools)
+        assert all(not t.annotations.destructive_hint for t in tools)
+        assert all(t.annotations.read_only_hint == (t.name != 'start_analysis') for t in tools)
         result = await client.call_tool("stock_quote", {"symbol": "AAPL"})
         assert not result.is_error
         assert result.structured_content["kind"] == "quote"
@@ -240,7 +241,7 @@ def test_grouped_citations_and_grouped_quota_errors():
 def test_assistant_api_persistence_origin_guard_and_mcp_http(tmp_path):
     settings = Settings(_env_file=None, data_dir=tmp_path)
     with TestClient(create_app(settings, httpx.MockTransport(lambda _: httpx.Response(503))), base_url="http://127.0.0.1:3000") as client:
-        assert client.get("/api/assistant/status").json()["permissions"] == "read-only"
+        assert client.get("/api/assistant/status").json()["permissions"] == "research and isolated analysis"
         convo = client.post("/api/conversations").json()
         assert client.get(f"/api/conversations/{convo['id']}").json()["messages"] == []
         assert client.post(f"/api/conversations/{convo['id']}/messages", json={"text": "Question"}).status_code == 503

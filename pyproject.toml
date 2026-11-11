@@ -1,9 +1,11 @@
 [project]
 name = "nasdaq-market-desk"
-version = "0.1.0"
-description = "Local Nasdaq market dashboard with live Alpaca IEX data"
+version = "0.3.0"
+description = "Local Nasdaq research assistant with live IEX data and isolated Python analysis"
 requires-python = ">=3.12,<3.14"
 dependencies = [
+  "celery[redis]>=5.6,<6",
+  "e2b-code-interpreter>=2,<3",
   "fastapi>=0.115,<1",
   "google-genai>=1.0,<3",
   "httpx>=0.28,<1",
