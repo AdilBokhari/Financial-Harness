@@ -81,6 +81,34 @@ cd ..
 uv run --frozen uvicorn backend.app.main:app --host 127.0.0.1 --port 3000 --workers 1
 ```
 
+### Install with pip instead of uv
+
+[`requirements.txt`](requirements.txt) contains the pinned Python runtime dependencies exported from `uv.lock`, including platform markers for Windows/Linux/macOS. Use **Python 3.12 or 3.13** and **Node.js 22+**. From the repository root in PowerShell:
+
+```powershell
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install --upgrade pip
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+# Create local configuration only if it does not already exist:
+if (!(Test-Path .env)) { Copy-Item .env.example .env }
+# Fill in your own API keys and SEC contact in .env before starting.
+cd frontend
+npm.cmd ci --no-audit --no-fund
+npm.cmd run build
+cd ..
+.\.venv\Scripts\python.exe -m uvicorn backend.app.main:app --host 127.0.0.1 --port 3000 --workers 1
+```
+
+On Linux/macOS, use `.venv/bin/python` instead of `.venv\Scripts\python.exe`, `npm` instead of `npm.cmd`, and copy `.env.example` to `.env` only if `.env` is absent. Open **http://localhost:3000**. Python requirements do not install the frontend's npm packages, Redis, or API credentials. Use the Docker Compose setup above for the complete app, including the background worker and scheduler; native Windows does not support the configured Celery prefork worker.
+
+`pyproject.toml` and `uv.lock` remain the dependency source of truth. After changing dependencies, regenerate the pip file with:
+
+```powershell
+uv export --frozen --no-dev --no-emit-project --no-hashes --no-annotate --output-file requirements.txt
+```
+
+The requirements file covers running the app. Development tools such as pytest and Ruff remain in the uv development group (`uv sync --frozen`).
+
 For frontend development, start the backend on port 8000 and run `npm.cmd run dev` from `frontend` in another terminal. Vite proxies `/api` HTTP and websocket requests to the backend. No credentials belong in `VITE_*` variables or browser code.
 
 Use **one web process**. Multiple web processes duplicate upstream stream connections. Run the complete Compose stack for Celery/Redis; its prefork analysis worker is supported on Linux containers, not native Windows. The app is a shared single-user local workspace without authentication.
