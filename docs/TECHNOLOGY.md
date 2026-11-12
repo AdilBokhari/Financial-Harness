@@ -1,6 +1,6 @@
 # Meridian: implementation and technology guide
 
-This is a local, single-user Nasdaq market research app. All three product parts are implemented: the live market desk, conversational research, and saved background Python analysis. The `Final` branch starts from `AI-harness`. Publishing, project boards, CI/CD and cloud deployment are outside this work.
+This is a local Nasdaq market research app with separate user accounts. All three product parts are implemented: the live market desk, conversational research, and saved background Python analysis. The `Final` branch starts from `AI-harness`. Publishing, project boards, CI/CD and cloud deployment are outside this work.
 
 ## Start and use it
 
@@ -13,6 +13,8 @@ docker compose up --build -d --wait
 ```
 
 Open **http://localhost:3000**. API schemas are at **http://localhost:3000/docs**.
+
+The first screen offers login and signup. Use **temp@mail.com / 12345678** for the sample account, or create another account for separate chats and analyses. See [authentication and account isolation](AUTHENTICATION.md) for session storage, ownership checks and migration details. No extra provider credentials are needed.
 
 The ignored `.env` contains the supplied credentials. A fresh checkout needs `.env.example` copied to `.env` and filled in. Keep credentials out of browser code, Git and screenshots.
 
@@ -102,7 +104,7 @@ Successful conversation context also retains saved job IDs/titles independently 
 
 ### MCP tools
 
-The server is mounted at `/mcp/`. The harness connects through an actual MCP HTTP client, lists tool schemas and invokes them using the official SDK. The client URL is restricted to loopback HTTP, and SDK host/origin protections remain enabled.
+The server is mounted at `/mcp/` and requires an authenticated session. The harness connects through an actual MCP HTTP client, lists tool schemas and invokes them using the official SDK. It forwards the current user's opaque session token in an authorization header. The model never receives that token or chooses an owner ID. Analysis submission and result retrieval use the authenticated owner from request context. The client URL is restricted to loopback HTTP, and SDK host/origin protections remain enabled.
 
 | Tool | Permission and behavior |
 | --- | --- |

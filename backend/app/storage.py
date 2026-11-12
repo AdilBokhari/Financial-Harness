@@ -1,4 +1,4 @@
-"""Small persistent store. A single process owns the local demo's shared watchlist."""
+"""Persistent research history with user ownership and shared market caches."""
 
 import json
 import sqlite3
@@ -18,6 +18,9 @@ class Store:
         self.db.execute("CREATE TABLE IF NOT EXISTS cache (key TEXT PRIMARY KEY, value TEXT, saved REAL)")
         self.db.execute("CREATE TABLE IF NOT EXISTS settings (key TEXT PRIMARY KEY, value TEXT)")
         self.db.execute("CREATE TABLE IF NOT EXISTS conversations (id TEXT PRIMARY KEY, title TEXT, created TEXT, updated TEXT)")
+        if "user_id" not in {row[1] for row in self.db.execute("PRAGMA table_info(conversations)")}:
+            self.db.execute("ALTER TABLE conversations ADD COLUMN user_id TEXT")
+        self.db.execute("CREATE INDEX IF NOT EXISTS conversations_user ON conversations(user_id, updated)")
         self.db.execute("CREATE TABLE IF NOT EXISTS messages (id TEXT PRIMARY KEY, conversation TEXT, role TEXT, payload TEXT, created TEXT)")
         self.db.execute("CREATE INDEX IF NOT EXISTS messages_conversation ON messages (conversation, created)")
         if self.db.execute("SELECT 1 FROM settings WHERE key='watchlist'").fetchone() is None:
@@ -54,13 +57,15 @@ class Store:
     def close(self):
         self.db.close()
 
-    def conversations(self) -> list[dict]:
+    def conversations(self, user_id: str) -> list[dict]:
         return [dict(zip(("id", "title", "created", "updated"), row)) for row in self.db.execute(
-            "SELECT id, title, created, updated FROM conversations ORDER BY updated DESC LIMIT 100"
+            "SELECT id, title, created, updated FROM conversations WHERE user_id=? ORDER BY updated DESC LIMIT 100", (user_id,)
         ).fetchall()]
 
-    def conversation(self, key: str) -> dict | None:
-        row = self.db.execute("SELECT id, title, created, updated FROM conversations WHERE id=?", (key,)).fetchone()
+    def conversation(self, key: str, user_id: str | None = None) -> dict | None:
+        row = self.db.execute("SELECT id, title, created, updated FROM conversations WHERE id=?" +
+                              (" AND user_id=?" if user_id is not None else ""),
+                              (key, user_id) if user_id is not None else (key,)).fetchone()
         if row is None:
             return None
         result = dict(zip(("id", "title", "created", "updated"), row))
@@ -69,9 +74,10 @@ class Store:
         ).fetchall()]
         return result
 
-    def new_conversation(self) -> dict:
+    def new_conversation(self, user_id: str | None = None) -> dict:
         key, now = uuid.uuid4().hex, datetime.now(UTC).isoformat()
-        self.db.execute("INSERT INTO conversations VALUES (?, ?, ?, ?)", (key, "New research", now, now))
+        self.db.execute("INSERT INTO conversations (id, title, created, updated, user_id) VALUES (?, ?, ?, ?, ?)",
+                        (key, "New research", now, now, user_id))
         self.db.commit()
         return {"id": key, "title": "New research", "created": now, "updated": now, "messages": []}
 

@@ -10,7 +10,7 @@ from .market import MarketError
 TOOL_NAMES = {"search_nasdaq", "stock_quote", "technical_analysis", "company_financials", "compare_stocks", "start_analysis", "analysis_result"}
 
 
-def make_mcp(research_getter, jobs_getter=None):
+def make_mcp(research_getter, jobs_getter=None, owner_getter=None):
     server = MCPServer("Meridian Research", version="0.2.0", instructions=
         "Read-only Nasdaq research tools. All prices are IEX. Preserve source dates, fiscal periods and missing-data warnings.")
     annotations = ToolAnnotations(read_only_hint=True, destructive_hint=False, idempotent_hint=True, open_world_hint=True)
@@ -63,10 +63,13 @@ def make_mcp(research_getter, jobs_getter=None):
         from .research import envelope
         if jobs_getter is None:
             raise ToolError("Background analysis is unavailable in this session.")
+        owner = owner_getter() if owner_getter else None
+        if owner_getter and owner is None:
+            raise ToolError("Please log in to run an analysis.")
         try:
             body = AnalysisInput(symbols=symbols, kind=kind, horizon=horizon, investment=investment,
                                  annual_return=annual_return, shock_percent=shock_percent, code=code)
-            job = await jobs_getter().submit(body)
+            job = await jobs_getter().submit(body, user_id=owner) if owner_getter else await jobs_getter().submit(body)
         except (MarketError, ValueError) as exc:
             raise ToolError(exc.message if isinstance(exc, MarketError) else "Invalid analysis parameters.") from None
         return envelope("job", job["title"], {"id": job["id"], "status": job["status"], "kind": kind},
@@ -77,7 +80,11 @@ def make_mcp(research_getter, jobs_getter=None):
     async def analysis_result(job_id: Annotated[str, Field(pattern=r"^[a-f0-9]{32}$")]) -> dict[str, Any]:
         """Read a saved background job by its exact ID. Do not poll repeatedly within one turn. Completed data includes summary, metrics, assumptions and provenance."""
         from .research import envelope
-        job = jobs_getter().jobs.get(job_id) if jobs_getter else None
+        owner = owner_getter() if owner_getter else None
+        if owner_getter and owner is None:
+            raise ToolError("Please log in to read an analysis.")
+        job = jobs_getter().jobs.get(job_id, user_id=owner) if jobs_getter and owner_getter else (
+            jobs_getter().jobs.get(job_id) if jobs_getter else None)
         if job is None:
             raise ToolError("Analysis not found.")
         result = job.get("result") or {}

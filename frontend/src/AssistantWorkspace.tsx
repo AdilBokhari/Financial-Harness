@@ -54,10 +54,11 @@ function CompanyResearch({ symbol }: { symbol: string }) {
   </div>;
 }
 
-export default function AssistantWorkspace({ symbol }: { symbol: string }) {
+export default function AssistantWorkspace({ symbol, userId }: { symbol: string; userId: string }) {
+  const storageKey = `meridian-conversation-v2:${userId}`;
   const [tab, setTab] = useState<'assistant' | 'company'>('assistant');
   const [active, setActive] = useState<string | null>(() => {
-    try { const key = localStorage.getItem('meridian-conversation-v1'); return key && /^[a-f0-9]{32}$/.test(key) ? key : null; } catch { return null; }
+    try { const key = localStorage.getItem(storageKey); return key && /^[a-f0-9]{32}$/.test(key) ? key : null; } catch { return null; }
   });
   const [messages, setMessages] = useState<Message[]>([]);
   const [draft, setDraft] = useState('');
@@ -77,8 +78,8 @@ export default function AssistantWorkspace({ symbol }: { symbol: string }) {
   const status = usePoll<AssistantStatus>('/assistant/status', 30000);
 
   useEffect(() => {
-    try { if (active) localStorage.setItem('meridian-conversation-v1', active); else localStorage.removeItem('meridian-conversation-v1'); } catch { /* optional storage */ }
-  }, [active]);
+    try { if (active) localStorage.setItem(storageKey, active); else localStorage.removeItem(storageKey); } catch { /* optional storage */ }
+  }, [active, storageKey]);
   useEffect(() => {
     if (!active) { setMessages([]); return; }
     let cancelled = false;
@@ -110,6 +111,7 @@ export default function AssistantWorkspace({ symbol }: { symbol: string }) {
         body: JSON.stringify({ text, symbol }), signal: abort.signal,
       });
       if (!response.ok) {
+        if (response.status === 401) window.dispatchEvent(new Event('meridian-session-expired'));
         const data = await response.json().catch(() => ({}));
         throw new Error(typeof data.detail === 'string' ? data.detail : 'Could not start research.');
       }

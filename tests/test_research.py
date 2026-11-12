@@ -241,6 +241,7 @@ def test_grouped_citations_and_grouped_quota_errors():
 def test_assistant_api_persistence_origin_guard_and_mcp_http(tmp_path):
     settings = Settings(_env_file=None, data_dir=tmp_path)
     with TestClient(create_app(settings, httpx.MockTransport(lambda _: httpx.Response(503))), base_url="http://127.0.0.1:3000") as client:
+        assert client.post("/api/auth/login", json={"email": "temp@mail.com", "password": "12345678"}).status_code == 200
         assert client.get("/api/assistant/status").json()["permissions"] == "research and isolated analysis"
         convo = client.post("/api/conversations").json()
         assert client.get(f"/api/conversations/{convo['id']}").json()["messages"] == []
@@ -253,6 +254,7 @@ def test_assistant_api_persistence_origin_guard_and_mcp_http(tmp_path):
         assert response.status_code == 200
         assert {t["name"] for t in response.json()["result"]["tools"]} == TOOL_NAMES
     with TestClient(create_app(settings, httpx.MockTransport(lambda _: httpx.Response(503)))) as client:
+        assert client.post("/api/auth/login", json={"email": "temp@mail.com", "password": "12345678"}).status_code == 200
         assert client.get("/api/conversations").json()["conversations"][0]["id"] == convo["id"]
 
 
@@ -290,6 +292,7 @@ def test_stop_endpoint_cancels_stream_and_saves_cancelled_message(tmp_path):
     app = create_app(settings, httpx.MockTransport(lambda _: httpx.Response(503)),
                      harness_provider=provider, mcp_client_factory=lambda: Client(app.state.mcp))
     with TestClient(app) as client, ThreadPoolExecutor(max_workers=1) as pool:
+        assert client.post("/api/auth/login", json={"email": "temp@mail.com", "password": "12345678"}).status_code == 200
         key = client.post("/api/conversations").json()["id"]
         response = pool.submit(client.post, f"/api/conversations/{key}/messages", json={"text": "Explain RSI"})
         assert entered.wait(5)
