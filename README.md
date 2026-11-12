@@ -168,4 +168,3 @@ SQLite lives at `data/market.db` outside Docker and `/app/data/market.db` inside
 
 E2B's [Hobby plan](https://e2b.dev/pricing) offers a one-time usage credit; sandbox compute is not unlimited recurring free usage. Gemini is subject to project/model quotas and billing settings. No paid-model fallback is attempted. Analysis is hypothetical, with assumptions attached; custom Python output is explicitly marked unverified. This is a local demo, not an authenticated public service.
 
-Jira/boards, CI/CD, deployment, presentation and architecture diagram remain outside this implementation. The `Final` work remains local and is not pushed.
