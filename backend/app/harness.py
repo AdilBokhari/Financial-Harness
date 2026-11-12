@@ -5,19 +5,34 @@ import json
 import logging
 import re
 import time
+from contextlib import asynccontextmanager
 from datetime import UTC, datetime
 
 import jsonschema
 from google import genai
 from google.genai import errors, types
 from mcp import Client
+from mcp.client.streamable_http import streamable_http_client
 from pydantic import BaseModel, Field, ValidationError
 
+from .auth import current_session
 from .config import Settings
 from .market import MarketError
 from .mcp_server import TOOL_NAMES
 from .research import model_view
 from .storage import Store
+
+
+@asynccontextmanager
+async def authenticated_mcp(url, token=None):
+    # MCP's transport uses httpx2. Forward only the current user's opaque token;
+    # never put an identity or credentials into model-visible tool arguments.
+    import httpx2
+    async with (
+        httpx2.AsyncClient(headers={"Authorization": f"Bearer {token or current_session.get() or ''}"}, timeout=60) as http,
+        Client(streamable_http_client(url, http_client=http), read_timeout_seconds=60) as client,
+    ):
+        yield client
 
 SYSTEM = """You are Meridian, a research assistant for Nasdaq-listed stocks and ETFs.
 Use ONLY the supplied MCP tools for company/market facts and numerical analysis.
@@ -109,7 +124,7 @@ def normalize_citations(text: str, sources: dict) -> tuple[str, list[str], bool]
 class Harness:
     def __init__(self, settings: Settings, store: Store, client_factory=None, provider=None):
         self.settings, self.store = settings, store
-        self.client_factory = client_factory or (lambda: Client(settings.mcp_server_url, read_timeout_seconds=60))
+        self.client_factory = client_factory or (lambda: authenticated_mcp(settings.mcp_server_url))
         self.provider = provider
         self._client = None
         self.active: set[str] = set()

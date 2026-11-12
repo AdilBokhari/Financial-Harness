@@ -163,6 +163,7 @@ def test_delete_thread_removes_messages_and_survives_restart(tmp_path):
     settings = Settings(_env_file=None, data_dir=tmp_path)
     app = create_app(settings, httpx.MockTransport(lambda _: httpx.Response(503)))
     with TestClient(app) as client:
+        assert client.post("/api/auth/login", json={"email": "temp@mail.com", "password": "12345678"}).status_code == 200
         key = client.post('/api/conversations').json()['id']
         app.state.store.save_message(key, 'user', {'text': 'remove this'})
         app.state.store.save_message(key, 'assistant', {'answer': {'summary': 'saved'}})
@@ -171,12 +172,14 @@ def test_delete_thread_removes_messages_and_survives_restart(tmp_path):
         assert client.get(f'/api/conversations/{key}').status_code == 404
         assert app.state.store.db.execute('SELECT COUNT(*) FROM messages WHERE conversation=?', (key,)).fetchone()[0] == 0
     with TestClient(create_app(settings, httpx.MockTransport(lambda _: httpx.Response(503)))) as client:
+        assert client.post("/api/auth/login", json={"email": "temp@mail.com", "password": "12345678"}).status_code == 200
         assert client.get('/api/conversations').json()['conversations'] == []
 
 
 def test_job_api_validation_status_exports_and_retry(tmp_path):
     app = create_app(Settings(_env_file=None, data_dir=tmp_path, e2b_api_key='test-key'), httpx.MockTransport(lambda _: httpx.Response(503)))
     with TestClient(app) as client:
+        assert client.post("/api/auth/login", json={"email": "temp@mail.com", "password": "12345678"}).status_code == 200
         async def asset(s): return {'symbol': s}
         async def publish(key): pass
         app.state.jobs.market.asset, app.state.jobs.publish = asset, publish
@@ -201,8 +204,9 @@ def test_delete_analysis_removes_all_saved_content_and_persists(tmp_path, status
     settings = Settings(_env_file=None, data_dir=tmp_path)
     app = create_app(settings, httpx.MockTransport(lambda _: httpx.Response(503)))
     with TestClient(app) as client:
+        assert client.post("/api/auth/login", json={"email": "temp@mail.com", "password": "12345678"}).status_code == 200
         jobs = app.state.jobs.jobs
-        key = jobs.create(AnalysisInput())['id']
+        key = jobs.create(AnalysisInput(), app.state.accounts.user(client.cookies.get('meridian_session'))['id'])['id']
         _, token = jobs.claim(key)
         jobs.update(key, status=status, result={'summary': 'saved result'}, dataset={'prices': []},
                     code='saved script', logs={'stdout': 'saved log'}, sources=[{'id': 'saved source'}])
@@ -216,6 +220,7 @@ def test_delete_analysis_removes_all_saved_content_and_persists(tmp_path, status
         assert client.get(f'/api/analyses/{key}/download/result').status_code == 404
         assert client.delete(f'/api/analyses/{key}').status_code == 404
     with TestClient(create_app(settings, httpx.MockTransport(lambda _: httpx.Response(503)))) as client:
+        assert client.post("/api/auth/login", json={"email": "temp@mail.com", "password": "12345678"}).status_code == 200
         assert client.get(f'/api/analyses/{key}').status_code == 404
 
 

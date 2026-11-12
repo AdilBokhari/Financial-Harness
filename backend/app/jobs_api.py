@@ -18,7 +18,7 @@ router = APIRouter(prefix="/api/analyses")
 def get_job(request, key):
     if not re.fullmatch(r"[a-f0-9]{32}", key):
         raise MarketError("Analysis not found.", 404)
-    job = request.app.state.jobs.jobs.get(key)
+    job = request.app.state.jobs.jobs.get(key, request.state.user["id"])
     if job is None:
         raise MarketError("Analysis not found.", 404)
     return job
@@ -45,12 +45,12 @@ async def status(request: Request):
 
 @router.get("")
 async def list_jobs(request: Request):
-    return {"analyses": request.app.state.jobs.jobs.list()}
+    return {"analyses": request.app.state.jobs.jobs.list(request.state.user["id"])}
 
 
 @router.post("", status_code=202)
 async def submit(request: Request, body: AnalysisInput):
-    return await request.app.state.jobs.submit(body)
+    return await request.app.state.jobs.submit(body, request.state.user["id"])
 
 
 @router.get("/{key}")

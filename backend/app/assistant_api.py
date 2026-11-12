@@ -15,7 +15,7 @@ router = APIRouter(prefix="/api")
 def conversation(request: Request, key: str):
     if not re.fullmatch(r"[a-f0-9]{32}", key):
         raise MarketError("Conversation not found.", 404)
-    result = request.app.state.store.conversation(key)
+    result = request.app.state.store.conversation(key, request.state.user["id"])
     if result is None:
         raise MarketError("Conversation not found.", 404)
     return result
@@ -28,12 +28,12 @@ async def assistant_status(request: Request):
 
 @router.get("/conversations")
 async def conversations(request: Request):
-    return {"conversations": request.app.state.store.conversations()}
+    return {"conversations": request.app.state.store.conversations(request.state.user["id"])}
 
 
 @router.post("/conversations")
 async def create_conversation(request: Request):
-    return request.app.state.store.new_conversation()
+    return request.app.state.store.new_conversation(request.state.user["id"])
 
 
 @router.get("/conversations/{key}")

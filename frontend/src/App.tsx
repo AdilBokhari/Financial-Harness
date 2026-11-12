@@ -2,11 +2,12 @@ import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react'
 import {
   Activity, ArrowDownRight, ArrowUpRight, ArrowUpRight as OpenIcon, CandlestickChart,
   Check, ChevronDown, Clock3, Download, Globe2, Info, LayoutDashboard, LineChart,
-  ListFilter, LoaderCircle, Plus, Radio, RefreshCw, Search, Sparkles, Star, Table2, X, FlaskConical,
+  ListFilter, LoaderCircle, Plus, Radio, RefreshCw, Search, Sparkles, Star, Table2, X, FlaskConical, LogOut,
 } from 'lucide-react';
 import { api, usePoll, useStream } from './api';
 import { MarketChart } from './MarketChart';
 import type { Asset, Clock, History, MarketEvent, Snapshot, StreamStatus, Watchlist } from './types';
+import type { User } from './Auth';
 
 const AssistantWorkspace = lazy(() => import('./AssistantWorkspace'));
 const AnalysisWorkspace = lazy(() => import('./AnalysisWorkspace'));
@@ -61,7 +62,7 @@ function SearchDialog({ open, close, select, watchlist }: {
   </dialog>;
 }
 
-export default function App() {
+export default function App({ user, logout, loggingOut }: { user: User; logout: () => void; loggingOut: boolean }) {
   const [view, setView] = useState<'market' | 'research' | 'analysis'>('market');
   const [analysisId, setAnalysisId] = useState<string | null>(null);
   const navigateView = (next: 'market' | 'research' | 'analysis') => {
@@ -189,7 +190,7 @@ export default function App() {
       <a className="brand" href="/" aria-label="Meridian home"><span className="brand-symbol">m</span><span>meridian<span className="brand-period">.</span></span></a>
       <div className="topbar-divider" /><span className="workspace-name">Market workspace<ChevronDown size={13} /></span>
       <button className="global-search" onClick={() => setSearchOpen(true)}><Search size={16} /><span>Search Nasdaq listings</span><kbd>Ctrl K</kbd></button>
-      <div className="topbar-right"><span className="local-tag"><span />LOCAL SESSION</span><span className="avatar">ME</span></div>
+      <div className="topbar-right"><div className="account-control"><span className="avatar" aria-hidden="true">{user.name.slice(0, 2).toUpperCase()}</span><span className="account-identity"><b>{user.name}</b><span title={user.email}>{user.email}</span></span><button className="logout-button" onClick={logout} disabled={loggingOut} aria-label="Log out">{loggingOut ? <LoaderCircle size={15} className="spin" /> : <LogOut size={15} />}<span>{loggingOut ? 'Logging out…' : 'Log out'}</span></button></div></div>
     </header>
 
     <div className="workspace">
@@ -222,7 +223,7 @@ export default function App() {
       </aside>
 
       <main>
-        {view === 'analysis' ? <Suspense fallback={<div className="research-loading"><LoaderCircle size={23} className="spin" />Opening analysis lab…</div>}><AnalysisWorkspace symbol={symbol} requestedId={analysisId} /></Suspense> : view === 'research' ? <Suspense fallback={<div className="research-loading"><LoaderCircle size={23} className="spin" />Opening research workspace…</div>}><AssistantWorkspace symbol={symbol} /></Suspense> : <>
+        {view === 'analysis' ? <Suspense fallback={<div className="research-loading"><LoaderCircle size={23} className="spin" />Opening analysis lab…</div>}><AnalysisWorkspace symbol={symbol} requestedId={analysisId} /></Suspense> : view === 'research' ? <Suspense fallback={<div className="research-loading"><LoaderCircle size={23} className="spin" />Opening research workspace…</div>}><AssistantWorkspace symbol={symbol} userId={user.id} /></Suspense> : <>
         <div className="page-heading"><div><div className="eyebrow">THE BIG PICTURE, IN FOCUS</div><h1>Market desk<span>.</span></h1><p>A clearer view of the companies you follow.</p></div>
           <div className="page-heading-right"><div className={`market-badge ${marketOpen ? 'is-open' : ''}`}><span className="status-dot" />{clock.data && now - Date.parse(clock.data.timestamp) < 90000 ? (marketOpen ? 'Market open' : 'Market closed') : 'Market status unavailable'}</div>
             <span className="market-clock"><Clock3 size={12} />{new Date(now).toLocaleTimeString('en-US', { timeZone: 'America/New_York', hour: '2-digit', minute: '2-digit', hour12: false })} New York</span></div>

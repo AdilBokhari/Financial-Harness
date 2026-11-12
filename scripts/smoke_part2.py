@@ -4,7 +4,8 @@ import asyncio
 import json
 
 import httpx
-from mcp import Client
+from backend.app.harness import authenticated_mcp
+from scripts.session import demo_login
 
 
 async def main():
@@ -13,12 +14,13 @@ async def main():
     parser.add_argument("--with-chat", action="store_true")
     args = parser.parse_args()
     async with httpx.AsyncClient(base_url=args.url, timeout=180) as client:
+        token = await demo_login(client)
         response = await client.get("/api/assistant/status")
         response.raise_for_status()
         status = response.json()
         assert status["configured"] and status["sec_configured"]
         print("PASS assistant configuration:", status["model"])
-        async with Client(args.url + "/mcp/") as mcp:
+        async with authenticated_mcp(args.url + "/mcp/", token) as mcp:
             tools = (await mcp.list_tools()).tools
             assert len(tools) == 7 and all(not t.annotations.destructive_hint for t in tools)
             assert all(t.annotations.read_only_hint == (t.name != 'start_analysis') for t in tools)

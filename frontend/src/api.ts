@@ -4,12 +4,17 @@ import type { MarketEvent, StreamStatus } from './types';
 export async function api<T>(path: string, init?: RequestInit): Promise<T> {
   const response = await fetch(`/api${path}`, {
     ...init,
+    credentials: 'same-origin',
     signal: init?.signal ?? AbortSignal.timeout(45000),
     headers: { ...(init?.body ? { 'Content-Type': 'application/json' } : {}), ...init?.headers },
   });
   if (!response.ok) {
+    if (response.status === 401 && !path.startsWith('/auth/')) window.dispatchEvent(new Event('meridian-session-expired'));
     const body = await response.json().catch(() => ({}));
-    throw new Error(typeof body.detail === 'string' ? body.detail : `Request failed (${response.status}).`);
+    const detail = typeof body.detail === 'string' ? body.detail
+      : Array.isArray(body.detail) ? body.detail.map((item: { msg?: string }) => item.msg ?? 'Invalid input.').join(' ')
+      : `Request failed (${response.status}).`;
+    throw new Error(detail);
   }
   return response.json() as Promise<T>;
 }

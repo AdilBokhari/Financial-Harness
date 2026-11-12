@@ -48,14 +48,20 @@ class JobStore:
         self.db.execute("""CREATE TABLE IF NOT EXISTS analysis_jobs (
             id TEXT PRIMARY KEY, status TEXT NOT NULL, document TEXT NOT NULL,
             updated REAL NOT NULL, token TEXT)""")
+        if "user_id" not in {row[1] for row in self.db.execute("PRAGMA table_info(analysis_jobs)")}:
+            self.db.execute("ALTER TABLE analysis_jobs ADD COLUMN user_id TEXT")
+        self.db.execute("CREATE INDEX IF NOT EXISTS analysis_jobs_user ON analysis_jobs(user_id, updated)")
         self.db.commit()
 
-    def get(self, key):
-        row = self.db.execute("SELECT document FROM analysis_jobs WHERE id=?", (key,)).fetchone()
+    def get(self, key, user_id=None):
+        row = self.db.execute("SELECT document FROM analysis_jobs WHERE id=?" +
+                              (" AND user_id=?" if user_id is not None else ""),
+                              (key, user_id) if user_id is not None else (key,)).fetchone()
         return json.loads(row[0]) if row else None
 
-    def list(self):
-        rows = self.db.execute("SELECT document FROM analysis_jobs ORDER BY updated DESC LIMIT 100").fetchall()
+    def list(self, user_id):
+        rows = self.db.execute("SELECT document FROM analysis_jobs WHERE user_id=? ORDER BY updated DESC LIMIT 100",
+                               (user_id,)).fetchall()
         result = []
         for row in rows:
             job = json.loads(row[0])
@@ -64,7 +70,7 @@ class JobStore:
             result.append(summary)
         return result
 
-    def create(self, body: AnalysisInput):
+    def create(self, body: AnalysisInput, user_id=None):
         now = utcnow()
         job = {"id": uuid.uuid4().hex, "status": "queued", "input": body.model_dump(),
                "title": body.title or f"{', '.join(body.symbols)} · {body.kind.title()}",
@@ -77,8 +83,8 @@ class JobStore:
             count = self.db.execute("SELECT COUNT(*) FROM analysis_jobs WHERE status NOT IN ('complete','failed','cancelled')").fetchone()[0]
             if count >= 8:
                 raise MarketError("Eight analyses are already queued or running. Wait or cancel one.", 429)
-            self.db.execute("INSERT INTO analysis_jobs VALUES (?, ?, ?, ?, NULL)",
-                            (job["id"], "queued", json.dumps(job, allow_nan=False), time.time()))
+            self.db.execute("INSERT INTO analysis_jobs (id, status, document, updated, token, user_id) VALUES (?, ?, ?, ?, NULL, ?)",
+                            (job["id"], "queued", json.dumps(job, allow_nan=False), time.time(), user_id))
         return job
 
     def update(self, key, *, token=None, allowed=None, event=None, **changes):
@@ -146,11 +152,11 @@ class JobService:
             # SQLite is the outbox. The periodic dispatcher retries delivery after recovery.
             self.jobs.update(key, allowed={"queued"}, stage="Saved; waiting for queue connection")
 
-    async def submit(self, body: AnalysisInput):
+    async def submit(self, body: AnalysisInput, user_id=None):
         if not self.settings.e2b_api_key.get_secret_value():
             raise MarketError("Add E2B_API_KEY to .env and restart the app and worker.", 503)
         for symbol in body.symbols:
             await self.market.asset(symbol)
-        job = self.jobs.create(body)
+        job = self.jobs.create(body, user_id)
         await self.publish(job["id"])
         return self.jobs.get(job["id"])

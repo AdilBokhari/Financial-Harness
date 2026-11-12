@@ -10,6 +10,7 @@ import statistics
 import httpx
 
 from scripts.smoke_part3 import wait_job
+from scripts.session import demo_login
 
 ISOLATION_CODE = '''import json, os, socket, ssl, numpy, pandas
 data = json.load(open('/home/user/data.json'))
@@ -63,6 +64,7 @@ async def main():
     parser.add_argument('--with-chat', action='store_true')
     args = parser.parse_args()
     async with httpx.AsyncClient(base_url=args.url, timeout=180) as client:
+        await demo_login(client)
         async def submit(code, title):
             response = await client.post('/api/analyses', json={'kind':'python','symbols':['AAPL'],'code':code,'title':title})
             response.raise_for_status(); return response.json()['id']

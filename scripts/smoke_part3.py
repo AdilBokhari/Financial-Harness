@@ -5,9 +5,10 @@ import json
 import math
 
 import httpx
-from mcp import Client
 
 from backend.app.analysis_code import PYTHON_EXAMPLE
+from backend.app.harness import authenticated_mcp
+from scripts.session import demo_login
 
 
 async def wait_job(client, key):
@@ -34,6 +35,7 @@ async def main():
     parser.add_argument('--all-presets', action='store_true')
     args = parser.parse_args()
     async with httpx.AsyncClient(base_url=args.url, timeout=180) as client:
+        token = await demo_login(client)
         async with asyncio.timeout(60):
             while True:
                 response = await client.get('/api/analyses/status'); response.raise_for_status()
@@ -92,7 +94,7 @@ async def main():
             assert len(queued) == 1
             key = queued[0]['data']['id']
             await wait_job(client, key)
-            async with Client(args.url + '/mcp/') as mcp:
+            async with authenticated_mcp(args.url + '/mcp/', token) as mcp:
                 result = await mcp.call_tool('analysis_result', {'job_id':key})
                 assert not result.is_error and result.structured_content['data']['status'] == 'complete'
                 assert result.structured_content['sources']

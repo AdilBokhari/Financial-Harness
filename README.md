@@ -16,6 +16,10 @@ docker compose up --build -d --wait
 
 Open **http://localhost:3000**. Change `APP_PORT` in `.env` to use another host port.
 
+Choose **Log in** or **Create an account** before opening the dashboard. The sample account is **temp@mail.com**, password **12345678**; **Use sample login** fills these fields. Signup signs you in immediately. Use **Log out** in the dashboard header to switch accounts.
+
+Each account has its own research threads and Analysis lab history, with ownership enforced by the backend and MCP tools. Existing history from before accounts were added is preserved under the sample account. Accounts and sessions persist in the same local database. The market feed, market caches and watchlist remain shared. No extra authentication service or API key is required. See [account implementation](docs/AUTHENTICATION.md).
+
 On this machine Docker Desktop is installed per user, and its CLI directory was missing from PATH. If `docker` is not recognized, add it **for the current terminal only**, then rerun the command above:
 
 ```powershell
@@ -34,6 +38,7 @@ The app binds to loopback only, runs as a non-root container user, and uses a re
 
 ## What works
 
+- **Accounts:** login, signup, logout, persistent browser sessions, private chats and saved analyses per user, and a ready-to-use sample account.
 - **Research assistant:** saved conversations, follow-ups, sourced SEC financials/earnings/valuation, company comparisons, progress/tool traces, cancellation and thread deletion with confirmation.
 - **Analysis lab:** historical risk, 500-path bootstrap projections, user-defined growth/shock scenarios and custom Python, with interactive result charts/tables, saved inputs/scripts/data, logs, downloads, progress, cancellation, retries and deletion with confirmation.
 - **AI-requested calculations:** Gemini calls seven actual MCP tools, including background job submission and reading completed results. Research cards open the saved analysis directly.

@@ -9,22 +9,24 @@ from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
-from .config import ROOT, Settings
-from .market import Market, MarketError, symbol_key
-from .storage import Store
-from .stream import StreamHub
-from .sec import SEC
-from .research import Research
-from .harness import Harness
-from .mcp_server import make_mcp
 from .assistant_api import router as assistant_router
+from .auth import COOKIE, Accounts, current_session, current_user_id
+from .auth import router as auth_router
+from .config import ROOT, Settings
+from .harness import Harness
 from .jobs import JobService
 from .jobs_api import router as jobs_router
+from .market import Market, MarketError, symbol_key
+from .mcp_server import make_mcp
+from .research import Research
+from .sec import SEC
+from .storage import Store
+from .stream import StreamHub
 
 
 def create_app(settings: Settings | None = None, transport=None, harness_provider=None, mcp_client_factory=None) -> FastAPI:
     settings = settings or Settings()
-    server = make_mcp(lambda: app.state.research, lambda: app.state.jobs)
+    server = make_mcp(lambda: app.state.research, lambda: app.state.jobs, current_user_id.get)
     mcp_app = server.streamable_http_app(streamable_http_path="/", json_response=True, stateless_http=True)
 
     @asynccontextmanager
@@ -36,6 +38,7 @@ def create_app(settings: Settings | None = None, transport=None, harness_provide
             app.state.hub = StreamHub(app.state.market, store)
             app.state.research = Research(app.state.market, SEC(settings, store, client))
             app.state.jobs = JobService(settings, store, app.state.market)
+            app.state.accounts = Accounts(store)
             app.state.harness = Harness(settings, store, client_factory=mcp_client_factory, provider=harness_provider)
             app.state.mcp = server
             app.state.research_tasks = set()
@@ -58,6 +61,7 @@ def create_app(settings: Settings | None = None, transport=None, harness_provide
     app = FastAPI(title="Meridian Nasdaq Research", version="0.3.0", lifespan=lifespan)
     app.include_router(assistant_router)
     app.include_router(jobs_router)
+    app.include_router(auth_router)
     app.mount("/mcp", mcp_app)
 
     @app.exception_handler(MarketError)
@@ -70,7 +74,29 @@ def create_app(settings: Settings | None = None, transport=None, harness_provide
             origin = request.headers.get("origin")
             if origin and urlparse(origin).hostname not in ("localhost", "127.0.0.1", "::1"):
                 return JSONResponse(status_code=403, content={"detail": "Local access only."})
-        response = await call_next(request)
+            if request.headers.get("sec-fetch-site") == "cross-site":
+                return JSONResponse(status_code=403, content={"detail": "Cross-site requests are not permitted."})
+            if origin and (urlparse(origin).port or (443 if urlparse(origin).scheme == "https" else 80)) != (request.url.port or (443 if request.url.scheme == "https" else 80)):
+                return JSONResponse(status_code=403, content={"detail": "Use the app's own login page."})
+        path = request.url.path
+        protected = (path == "/api/conversations" or path.startswith("/api/conversations/")
+                     or path == "/api/analyses" or path.startswith("/api/analyses/")
+                     or path == "/mcp" or path.startswith("/mcp/"))
+        token = request.cookies.get(COOKIE)
+        if path.startswith("/mcp") and request.headers.get("authorization", "").startswith("Bearer "):
+            token = request.headers["authorization"][7:]
+        user = request.app.state.accounts.user(token) if protected else None
+        if protected and user is None:
+            return JSONResponse(status_code=401, content={"detail": "Please log in to continue."},
+                                headers={"Cache-Control": "no-store"})
+        request.state.user = user
+        user_context = current_user_id.set(user["id"] if user else None)
+        session_context = current_session.set(token if user else None)
+        try:
+            response = await call_next(request)
+        finally:
+            current_user_id.reset(user_context)
+            current_session.reset(session_context)
         response.headers["X-Content-Type-Options"] = "nosniff"
         response.headers["Referrer-Policy"] = "strict-origin-when-cross-origin"
         if request.url.path.startswith("/api/"):
